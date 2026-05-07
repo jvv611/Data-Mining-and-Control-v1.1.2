@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            //background: radial-gradient(circle, rgba(10, 31, 61, 1), rgba(26, 61, 102, 1));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+            overflow: hidden;
+            background-image: url(/images/login.png);
+            background-size: cover;
+        }
+
+        /* 动态多彩渐变背景 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            //background: linear-gradient(135deg, #0a1f3d, #1a3d66, #0055aa, #00ccff);
+            //background-size: 400% 400%;
+            z-index: -2;
+            animation: gradientAnimation 15s ease infinite;
+        }
+
+        @keyframes gradientAnimation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 星空效果 */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: transparent;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle 5s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 光线穿梭效果 */
+        .light-beam {
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            width: 2px;
+            height: 1000px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+            animation: lightBeamAnimation 5s linear infinite;
+            transform: rotate(45deg);
+        }
+
+        @keyframes lightBeamAnimation {
+            0% {
+                transform: translateX(-50vw) rotate(45deg);
+            }
+            100% {
+                transform: translateX(50vw) rotate(45deg);
+            }
+        }
+
+
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #87a4ab;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #c8d3d5;
+            border-radius: 4px;
+            font-size: 16px;
+            color: #869193;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: border-color 0.3s, box-shadow 0.3s;
+            //box-shadow: inset 0 0 10px rgba(0, 204, 255, 0.5);
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #00ccff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 204, 255, 0.8);
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(0, 121, 254, 1);
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 204, 255, 0.6);
+        }
+
+        button[type="submit"]:hover {
+            background-color: #0099cc;
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 204, 255, 0.8);
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .register-link {
+            color: #adb3b4;
+            text-decoration: none;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .register-link:hover {
+            color: #00ccff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /*#u2 {*/
+        /*    border-width: 0px;*/
+        /*    position: absolute;*/
+        /*    left: 0px;*/
+        /*    top: 0px;*/
+        /*    width: 420px;*/
+        /*    height: 450px;*/
+        /*    display: flex;*/
+        /*    font-family: '微软雅黑 Bold', '微软雅黑 Regular', '微软雅黑', sans-serif;*/
+        /*    font-weight: 700;*/
+        /*    font-style: normal;*/
+        /*    font-size: 16px;*/
+        /*    color: #999999;*/
+        /*    text-align: left;*/
+        /*    line-height: 20px;*/
+        /*}*/
+        #u2_div {
+            display: flex;
+            justify-content: center;
+            //align-items: center;
+            border-width: 0px;
+            //position: absolute;
+            //left: 0px;
+            //top: 0px;
+            width: 50%;
+            height: 500px;
+            background: inherit;
+            background-color: rgba(0, 121, 254, 0.8);
+            border: none;
+            border-radius: 0px;
+            -moz-box-shadow: none;
+            -webkit-box-shadow: none;
+            box-shadow: none;
+            font-family: '微软雅黑 Bold', '微软雅黑 Regular', '微软雅黑', sans-serif;
+            font-weight: 700;
+            font-style: normal;
+            font-size: 16px;
+            color: #999999;
+            text-align: left;
+            line-height: 20px;
+
+        }
+        #u21_div {
+            //margin-top: 100px;
+            border-width: 0px;
+            //position: absolute;
+            width: 152px;
+            height: 152px;
+            background: inherit;
+            background-color: rgba(255, 255, 255, 1);
+            box-sizing: border-box;
+            border-width: 1px;
+            border-style: solid;
+            border-color: rgba(121, 121, 121, 1);
+            border-radius: 0px;
+            -moz-box-shadow: none;
+            -webkit-box-shadow: none;
+            box-shadow: none;
+        }
+        /* 容器样式 */
+        .container {
+            background-color: #fff;
+            backdrop-filter: blur(10px);
+            padding: 40px;
+        //border-radius: 15px;
+        //box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+        //max-width: 400px;
+            width: 50%;
+            z-index: 1;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: 2px;
+            //color: #00ccff;
+            color: #87a4ab;
+            //text-shadow: 0 0 8px rgba(0, 204, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+<!-- 星空效果 -->
+<div class="stars"></div>
+
+<!-- 光线穿梭效果 -->
+<div class="light-beam"></div>
+
+<div style="width: 1000px;height:500px;display: flex">
+
+    <div id="u2_div">
+        <div style="display: flex; flex-direction: column; justify-content: center;align-items: center;">
+            <div id="u21_div" class="">
+                <img th:src="@{/images/loginLogo2.png}" src="../static/images/loginLogo2.png" style="width: 100%;height: 100%;">
+            </div>
+            <p style="font-size:26px;color: #fff"><span>信息探测系统</span></p>
+        </div>
+
+
+    </div>
+
+
+    <div class="container">
+
+        <div>
+            <h2>用户登录</h2>
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username">用户名:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">密码:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <div th:if="${param.error}" class="error">
+                    <p th:text="${param.error}"></p>
+                </div>
+
+                <button type="submit">登录</button>
+            </form>
+        </div>
+        <div class="links">
+            <a th:href="@{/register}" class="register-link">注册请点击这里</a>
+            <a th:href="@{/forgetPassword}" class="register-link">忘记密码？</a>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // 动态生成星星
+    const stars = document.querySelector('.stars');
+    const starCount = 200; // 星星数量
+
+    for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.animationDuration = `${Math.random() * 3 + 2}s`;  // 星星闪烁时间
+        stars.appendChild(star);
+    }
+</script>
+</body>
+</html>
+<!--<!DOCTYPE html>-->
+<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <title>Login</title>-->
+<!--    <style>-->
+<!--        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');-->
+
+<!--        body {-->
+<!--            font-family: 'Orbitron', sans-serif;-->
+<!--            background: linear-gradient(135deg, #0a1f3d, #1a3d66);-->
+<!--            display: flex;-->
+<!--            justify-content: center;-->
+<!--            align-items: center;-->
+<!--            height: 100vh;-->
+<!--            margin: 0;-->
+<!--            color: #fff;-->
+<!--            overflow: hidden;-->
+<!--        }-->
+
+<!--        /* 动态渐变背景 */-->
+<!--        body::before {-->
+<!--            content: '';-->
+<!--            position: absolute;-->
+<!--            top: 0;-->
+<!--            left: 0;-->
+<!--            width: 100%;-->
+<!--            height: 100%;-->
+<!--            background: linear-gradient(135deg, #0a1f3d, #1a3d66, #0055aa);-->
+<!--            z-index: -1;-->
+<!--            animation: gradientAnimation 5s ease infinite;-->
+<!--        }-->
+
+<!--        @keyframes gradientAnimation {-->
+<!--            0% {-->
+<!--                background-position: 0% 50%;-->
+<!--            }-->
+<!--            50% {-->
+<!--                background-position: 100% 50%;-->
+<!--            }-->
+<!--            100% {-->
+<!--                background-position: 0% 50%;-->
+<!--            }-->
+<!--        }-->
+
+<!--        /* 容器样式 */-->
+<!--        .container {-->
+<!--            background-color: rgba(255, 255, 255, 0.1);-->
+<!--            backdrop-filter: blur(10px);-->
+<!--            padding: 40px;-->
+<!--            border-radius: 15px;-->
+<!--            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);-->
+<!--            max-width: 400px;-->
+<!--            width: 100%;-->
+<!--        }-->
+
+<!--        h2 {-->
+<!--            text-align: center;-->
+<!--            margin-bottom: 30px;-->
+<!--            font-size: 24px;-->
+<!--            letter-spacing: 2px;-->
+<!--            color: #00ccff;-->
+<!--            text-shadow: 0 0 8px rgba(0, 204, 255, 0.7);-->
+<!--        }-->
+
+<!--        .form-group {-->
+<!--            margin-bottom: 20px;-->
+<!--        }-->
+
+<!--        label {-->
+<!--            display: block;-->
+<!--            margin-bottom: 8px;-->
+<!--            font-weight: bold;-->
+<!--            color: #00ccff;-->
+<!--        }-->
+
+<!--        input[type="text"],-->
+<!--        input[type="password"] {-->
+<!--            width: 100%;-->
+<!--            padding: 12px;-->
+<!--            border: 2px solid #0066cc;-->
+<!--            border-radius: 4px;-->
+<!--            font-size: 16px;-->
+<!--            color: #fff;-->
+<!--            background-color: rgba(255, 255, 255, 0.1);-->
+<!--            transition: border-color 0.3s, box-shadow 0.3s;-->
+<!--            box-shadow: inset 0 0 10px rgba(0, 204, 255, 0.5);-->
+<!--            box-sizing: border-box;-->
+<!--        }-->
+
+<!--        input[type="text"]:focus,-->
+<!--        input[type="password"]:focus {-->
+<!--            border-color: #00ccff;-->
+<!--            outline: none;-->
+<!--            box-shadow: 0 0 10px rgba(0, 204, 255, 0.8);-->
+<!--        }-->
+
+<!--        button[type="submit"] {-->
+<!--            width: 100%;-->
+<!--            padding: 15px;-->
+<!--            background-color: #00ccff;-->
+<!--            border: none;-->
+<!--            border-radius: 50px;-->
+<!--            color: #fff;-->
+<!--            font-size: 18px;-->
+<!--            cursor: pointer;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 2px;-->
+<!--            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;-->
+<!--            box-shadow: 0 4px 15px rgba(0, 204, 255, 0.6);-->
+<!--        }-->
+
+<!--        button[type="submit"]:hover {-->
+<!--            background-color: #0099cc;-->
+<!--            transform: translateY(-5px);-->
+<!--            box-shadow: 0 6px 20px rgba(0, 204, 255, 0.8);-->
+<!--        }-->
+
+<!--        .links {-->
+<!--            display: flex;-->
+<!--            justify-content: space-between;-->
+<!--            margin-top: 20px;-->
+<!--            font-size: 14px;-->
+<!--        }-->
+
+<!--        .register-link {-->
+<!--            color: #00ccff;-->
+<!--            text-decoration: none;-->
+<!--            transition: color 0.3s, text-shadow 0.3s;-->
+<!--        }-->
+
+<!--        .register-link:hover {-->
+<!--            color: #ffffff;-->
+<!--            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);-->
+<!--        }-->
+
+<!--        .error {-->
+<!--            color: red;-->
+<!--            margin-bottom: 15px;-->
+<!--            text-align: center;-->
+<!--        }-->
+
+<!--        /* 粒子效果 */-->
+<!--        .particles {-->
+<!--            position: absolute;-->
+<!--            top: 0;-->
+<!--            left: 0;-->
+<!--            width: 100%;-->
+<!--            height: 100%;-->
+<!--            z-index: -2;-->
+<!--            background: radial-gradient(circle, rgba(10, 31, 61, 0.6), rgba(26, 61, 102, 0.8));-->
+<!--            overflow: hidden;-->
+<!--        }-->
+
+<!--        .particle {-->
+<!--            position: absolute;-->
+<!--            width: 4px;-->
+<!--            height: 4px;-->
+<!--            background: rgba(255, 255, 255, 0.8);-->
+<!--            border-radius: 50%;-->
+<!--            animation: particle 10s linear infinite;-->
+<!--        }-->
+
+<!--        @keyframes particle {-->
+<!--            0% {-->
+<!--                transform: translateY(0) scale(1);-->
+<!--                opacity: 1;-->
+<!--            }-->
+<!--            100% {-->
+<!--                transform: translateY(-1000px) scale(0.5);-->
+<!--                opacity: 0;-->
+<!--            }-->
+<!--        }-->
+<!--    </style>-->
+<!--</head>-->
+<!--<body>-->
+<!--<div class="particles"></div>-->
+
+<!--<div class="container">-->
+<!--    <h2>敏感信息研判系统</h2>-->
+<!--    <form th:action="@{/login}" method="post">-->
+<!--        <div class="form-group">-->
+<!--            <label for="username">用户名:</label>-->
+<!--            <input type="text" id="username" name="username" required>-->
+<!--        </div>-->
+
+<!--        <div class="form-group">-->
+<!--            <label for="password">密码:</label>-->
+<!--            <input type="password" id="password" name="password" required>-->
+<!--        </div>-->
+
+<!--        <div th:if="${param.error}" class="error">-->
+<!--            <p th:text="${param.error}"></p>-->
+<!--        </div>-->
+
+<!--        <button type="submit">登录</button>-->
+<!--    </form>-->
+<!--    <div class="links">-->
+<!--        <a th:href="@{/register}" class="register-link">注册请点击这里</a>-->
+<!--        <a th:href="@{/forgetPassword}" class="register-link">忘记密码？</a>-->
+<!--    </div>-->
+<!--</div>-->
+
+<!--<script>-->
+<!--    // 动态生成粒子-->
+<!--    const particles = document.querySelector('.particles');-->
+<!--    const particleCount = 100;-->
+
+<!--    for (let i = 0; i < particleCount; i++) {-->
+<!--        const particle = document.createElement('div');-->
+<!--        particle.classList.add('particle');-->
+<!--        particle.style.left = `${Math.random() * 100}%`;-->
+<!--        particle.style.top = `${Math.random() * 100}%`;-->
+<!--        particle.style.animationDuration = `${Math.random() * 8 + 5}s`;-->
+<!--        particle.style.animationDelay = `${Math.random() * 5}s`;-->
+<!--        particles.appendChild(particle);-->
+<!--    }-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->
+

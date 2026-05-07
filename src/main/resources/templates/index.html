@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 必须的 meta 标签 -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>信息探测泄露系统</title>
+    <link th:href="@{/dashboard/css/driver.css}" href="../static/dashboard/css/driver.css" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href="@{/dashboard/css/bootstrap.min.css}" href="../static/dashboard/css/bootstrap.min.css" rel="stylesheet" type="text/css" media="all"/>
+
+    <script th:src="@{/js/popper.min.js}" src="../static/js/popper.min.js"></script>
+    <script th:src="@{/js/bootstrap.min.js}" src="../static/js/bootstrap.min.js"></script>
+    <script th:src="@{/echarts/echarts.min.js}" src="../static/echarts/echarts.min.js" charset="utf-8"></script>
+    <script th:src="@{/dashboard/js/jquery.min.js}" src="../static/dashboard/js/jquery.min.js" charset="utf-8"></script>
+</head>
+
+<body>
+
+<div class="driver-main" id="driver-main">
+    <div class="driver-title">
+        <span onclick="handleGotoHome()">信息探测系统 - 数据可视化看板</span>
+    </div>
+    <div class="driver-content">
+        <!--   左侧   -->
+        <div class="left-side">
+            <div class="left-top left-block">
+                <div class="title">
+                    <div class="main-title">今日情况</div>
+                    <div class="second-title">Today Status</div>
+                </div>
+                <div class="content">
+                    <div class="content-title">
+                        <div class="date" id="left-block-date"></div>
+                    </div>
+                    <div class="content-body">
+                        <div class="statics-data">
+                            <div class="block">
+                                <svg t="1731563854137" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7726" width="50%" height="50%"><path d="M268.190476 146.285714h48.761905v97.52381a73.142857 73.142857 0 0 0 73.142857 73.142857h243.809524a73.142857 73.142857 0 0 0 73.142857-73.142857V146.285714h48.761905a73.142857 73.142857 0 0 1 73.142857 73.142857v609.52381a73.142857 73.142857 0 0 1-73.142857 73.142857H268.190476a73.142857 73.142857 0 0 1-73.142857-73.142857V219.428571a73.142857 73.142857 0 0 1 73.142857-73.142857z m292.571429 390.095238h-219.428572v73.142858h219.428572v-73.142858z m121.904762-146.285714H341.333333v73.142857h341.333334v-73.142857zM585.142857 73.142857a73.142857 73.142857 0 0 1 73.142857 73.142857v48.761905a73.142857 73.142857 0 0 1-73.142857 73.142857h-146.285714a73.142857 73.142857 0 0 1-73.142857-73.142857V146.285714a73.142857 73.142857 0 0 1 73.142857-73.142857h146.285714z m0 73.142857h-146.285714v48.761905h146.285714V146.285714z" p-id="7727" fill="#35ADA7"></path></svg>
+                                <div class="block-value">
+                                    <span>执行任务</span>
+                                    <span class="block-number" id="todayMissionCount"></span>
+                                    <span>个</span>
+                                </div>
+                            </div>
+                            <div class="block">
+                                <svg t="1731564005164" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="8059" width="50%" height="50%"><path d="M796.281905 560.761905a4.87619 4.87619 0 0 1 4.486095 6.826666l-39.497143 90.087619a4.87619 4.87619 0 0 0 4.437333 6.826667h100.254477a4.87619 4.87619 0 0 1 3.949714 7.728762l-178.151619 246.954667a4.87619 4.87619 0 0 1-8.704-3.900953l32.304762-147.919238a4.87619 4.87619 0 0 0-4.778667-5.924571h-89.088a4.87619 4.87619 0 0 1-4.437333-6.875429l86.454857-190.927238a4.87619 4.87619 0 0 1 4.437333-2.876952h88.356572zM731.428571 121.904762a73.142857 73.142857 0 0 1 73.142858 73.142857v317.586286a54.052571 54.052571 0 0 0-8.289524-0.633905h-88.332191a53.638095 53.638095 0 0 0-48.859428 31.524571l-86.454857 190.902858a53.638095 53.638095 0 0 0-4.778667 22.137904l0.146286 3.82781a53.638095 53.638095 0 0 0 53.491809 49.810286h34.572191L636.001524 902.095238H243.809524a73.142857 73.142857 0 0 1-73.142857-73.142857V195.047619a73.142857 73.142857 0 0 1 73.142857-73.142857h487.619047z m-219.428571 365.714286h-195.047619v73.142857h195.047619v-73.142857z m146.285714-146.285715H316.952381v73.142857h341.333333v-73.142857z" p-id="8060" fill="#35ADA7"></path></svg>
+                                <div class="block-value">
+                                    <span>探测信息</span>
+                                    <span class="block-number" id="todayDetectCount"></span>
+                                    <span>条</span>
+                                </div>
+                            </div>
+                            <div class="block">
+                                <svg t="1731564023720" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="8315" width="50%" height="50%"><path d="M545.718857 130.608762c11.337143 6.265905 20.699429 15.555048 26.989714 26.819048l345.014858 617.667047a68.87619 68.87619 0 0 1-26.989715 93.915429c-10.313143 5.705143-21.942857 8.704-33.718857 8.704H166.985143A69.266286 69.266286 0 0 1 97.52381 808.643048c0-11.751619 2.998857-23.28381 8.752761-33.548191l344.990477-617.642667a69.656381 69.656381 0 0 1 94.451809-26.819047z m0.999619 539.867428h-69.461333v69.071239h69.485714V670.47619z m0-298.374095h-69.461333v252.318476h69.485714V372.102095z" p-id="8316" fill="#35ADA7"></path></svg>
+                                <div class="block-value">
+                                    <span>预警</span>
+                                    <span class="block-number" id="todayWarningCount"></span>
+                                    <span>条</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="statics-text">
+                            <div class="text-block">
+                                <div class="title">预警信息：</div>
+                                <div class="value" id="todayKeywords"></div>
+                            </div>
+                            <div class="text-block">
+                                <div class="title">预警平台：</div>
+                                <marquee class="value" id="todaySources" direction="left" onmouseover="this.stop();" onmouseout="this.start();"></marquee>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="left-mid left-block">
+                <div class="title">
+                    <div class="main-title">预警信息Top5</div>
+                    <div class="second-title">Alert Information Top 5</div>
+                </div>
+                <div class="content" id="pictorialBar"></div>
+            </div>
+
+            <div class="left-bottom left-block">
+                <div class="title">
+                    <div class="main-title">信息源热度Top5</div>
+                    <div class="second-title">Heatmap of Popularity Top5</div>
+                </div>
+                <div class="content">
+                    <div style="width: 100%; height: 100%" id="dynamicLineChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!--   中间     -->
+        <div class="mid-side">
+            <div class="mid-top" >
+                <div class="statics-block">
+                    <div class="title">系统已运行</div>
+                    <div class="value">
+                        <div class="value-number" id="runtimeTotal"></div>
+                        <div class="value-text">天</div>
+                    </div>
+                </div>
+                <div class="statics-block">
+                    <div class="title">支持探测源</div>
+                    <div class="value">
+                        <div class="value-number" id="sourceTotal"></div>
+                        <div class="value-text">个</div>
+                    </div>
+                </div>
+                <div class="statics-block">
+                    <div class="title">已探测信息</div>
+                    <div class="value">
+                        <div class="value-number" id="detectTotal"></div>
+                        <div class="value-text">条</div>
+                    </div>
+                </div>
+                <div class="statics-block">
+                    <div class="title">已预警信息</div>
+                    <div class="value">
+                        <div class="value-number" id="warningTotal"></div>
+                        <div class="value-text">条</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mid-mid left-block">
+                <div class="title" style="margin: 0; height: 10%">
+                    <div class="main-title">实时预警信息</div>
+                    <div class="second-title">Realtime Alert Information</div>
+                </div>
+                <div class="content" style="margin-left: 0; height: 88%">
+                    <div class="table-header">
+                        <div class="column-header">探测信息</div>
+                        <div class="column-header">预警信息</div>
+                        <div class="column-header">来源</div>
+                        <div class="column-header" style="width: 25%">时间</div>
+                        <div class="column-header" style="width: 15%;">预警级别</div>
+                    </div>
+                    <div class="table-data" id="tableData">
+                        <div class="row-data">
+                            <div class="data-column"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mid-bottom">
+                <div class="title">
+                    预警信息统计
+                </div>
+                <div class="scatter-chart" id="scatterChart"></div>
+            </div>
+        </div>
+
+        <!--           右侧     -->
+        <div class="right-side">
+            <!--     右上       -->
+            <div class="right-top left-block">
+                <div class="title" style="margin: 0; height: 10%">
+                    <div class="main-title">任务执行情况</div>
+                    <div class="second-title">Mission Status</div>
+                </div>
+                <div class="content right-content" style="margin-left: 0; height: 88%">
+                    <div class="right-content" id="mission-content" >
+                        <div class="right-title">
+                            <div class="label">任务Id：</div>
+                            <div class="value"
+                                 id="missionId"
+                                 style="font-size:1.4vw; font-family:Digital, 微软雅黑, sans-serif; margin-top: 0; display: flex; align-items: center"></div>
+                            <div class="label">探测信息：</div>
+                            <div class="value" id="missionKeyword"></div>
+                        </div>
+                        <div class="right-chart">
+                            <div class="lChart" id="mission-sources-list"></div>
+                            <div class="rChart" id="circleChart"></div>
+                        </div>
+                        <div class="content-statics">
+                            <div class="block">
+                                <svg t="1731577498597" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7726"><path d="M853.333333 146.285714a73.142857 73.142857 0 0 1 73.142857 73.142857v463.238096a73.142857 73.142857 0 0 1-73.142857 73.142857H170.666667a73.142857 73.142857 0 0 1-73.142857-73.142857V219.428571a73.142857 73.142857 0 0 1 73.142857-73.142857h682.666666z m0 73.142857H170.666667v463.238096h682.666666V219.428571z m-170.666666 195.047619v73.142858H341.333333v-73.142858h341.333334zM341.333333 804.571429h341.333334v73.142857H341.333333z" p-id="7727" fill="#35ADA7"></path></svg>
+                                <div class="text">
+                                    <p class="label" >设备编号&nbsp;</p>
+                                    <p class="label" style="font-weight: bold; max-width: 50%" id="missionDevice"></p>
+                                </div>
+                            </div>
+                            <div class="block">
+                                <svg t="1731577754087" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3253" width="200" height="200"><path d="M320 480h384v-64H320zM320 608h256v-64h-256zM320 736h256v-64h-256z" fill="#35ADA7" p-id="3254"></path><path d="M832 160h-128V96H320v64H192c-19.2 0-32 12.8-32 32v704c0 19.2 12.8 32 32 32h640c19.2 0 32-12.8 32-32V192c0-19.2-12.8-32-32-32zM384 160h256v64h-256V160z m416 704H224V224h96v64h384V224h96v640z" fill="#35ADA7" p-id="3255"></path></svg>
+                                <div class="text">
+                                    <p class="label">探测网页</p>
+                                    <p class="value" id="missionSum"></p>
+                                    <p class="label">个</p>
+                                </div>
+                            </div>
+                            <div class="block">
+                                <svg t="1731564023720" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="8315" width="50%" height="50%"><path d="M545.718857 130.608762c11.337143 6.265905 20.699429 15.555048 26.989714 26.819048l345.014858 617.667047a68.87619 68.87619 0 0 1-26.989715 93.915429c-10.313143 5.705143-21.942857 8.704-33.718857 8.704H166.985143A69.266286 69.266286 0 0 1 97.52381 808.643048c0-11.751619 2.998857-23.28381 8.752761-33.548191l344.990477-617.642667a69.656381 69.656381 0 0 1 94.451809-26.819047z m0.999619 539.867428h-69.461333v69.071239h69.485714V670.47619z m0-298.374095h-69.461333v252.318476h69.485714V372.102095z" p-id="8316" fill="#35ADA7"></path></svg>
+                                <div class="text">
+                                    <p class="label">已处理预警</p>
+                                    <p class="value" id="missionWarningNum"></p>
+                                    <p class="label">条</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="content-progress" id="mission-progress"></div>
+                    </div>
+                </div>
+            </div>
+            <!--     右下       -->
+            <div class="right-bottom left-block">
+                <div class="title" style="margin: 0; height: 10%">
+                    <div class="main-title">最新研判任务</div>
+                    <div class="second-title">Latest Missions</div>
+                </div>
+                <div class="content" style="margin-left: 0; height: 88%">
+                    <div class="right-content">
+                        <div class="right-title">
+                            <div class="label">任务Id：</div>
+                            <div class="value"
+                                 id="latestMissionId"
+                                 style="font-size:1.4vw; font-family:Digital, 微软雅黑, sans-serif; margin-top: 0; display: flex; align-items: center"></div>
+                            <div class="label">探测信息：</div>
+                            <div class="value" style="max-width: 40%" id="latestMissionKeyword"></div>
+                        </div>
+                        <div class="body">
+                            <table class="table">
+                                <tbody>
+                                <tr class="data-row">
+                                    <td class="row-label">研判信息</td>
+                                    <td class="row-value" id="latestMissionTitle"></td>
+                                </tr>
+                                <tr class="data-row">
+                                    <td class="row-label">信息源</td>
+                                    <td class="row-value" id="latestMissionSource"></td>
+                                </tr>
+                                <!--                                <tr class="data-row">-->
+                                <!--                                    <td class="row-label">研判模型</td>-->
+                                <!--                                    <td class="row-value"></td>-->
+                                <!--                                </tr>-->
+                                <tr class="data-row">
+                                    <td class="row-label">完成时间</td>
+                                    <td class="row-value" id="latestMissionDate">
+
+                                    </td>
+                                </tr>
+                                <tr class="data-row">
+                                    <td class="row-label">研判结果</td>
+                                    <td class="row-value" id="latestMissionResult">
+
+                                    </td>
+                                </tr>
+                                <!--                                <tr class="data-row">-->
+                                <!--                                    <td class="row-label">研判结果</td>-->
+                                <!--                                    <td class="row-value">-->
+
+                                <!--                                    </td>-->
+                                <!--                                </tr>-->
+                                <tr class="data-row">
+                                    <td class="row-label">预警级别</td>
+                                    <td class="row-value" id="latestMissionGrade"></td>
+                                </tr>
+                                </tbody>
+                                <colgroup>
+                                    <col>
+                                    <col>
+                                </colgroup>
+                            </table>
+                        </div>
+                        <!--                        <div class="footer">-->
+                        <!--                            <div class="pagination">-->
+                        <!--                                <div class="page-num page-num-activate" id="page-btn1" onclick="handlePagination(1)"></div>-->
+                        <!--                                <div class="page-num" id="page-btn2" onclick="handlePagination(2)"></div>-->
+                        <!--                                <div class="page-num" id="page-btn3" onclick="handlePagination(3)"></div>-->
+                        <!--                                <div class="page-num" id="page-btn4" onclick="handlePagination(4)"></div>-->
+                        <!--                                <div class="page-num" id="page-btn5" onclick="handlePagination(5)"></div>-->
+                        <!--                            </div>-->
+                        <!--                        </div>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="driver-footer">
+        <div class="footer-currentTime" id="footer-currentTime"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // chart轮播index
+    let missionId = 0xfffffff;
+    let latestMissionId = 0xfffffff;
+
+    const pictorialBarDom = document.getElementById('pictorialBar');
+    const circleChartDom = document.getElementById("circleChart");
+    const scatterChartDom = document.getElementById("scatterChart");
+    const dynamicLineChartDom = document.getElementById("dynamicLineChart");
+
+    // 定时任务
+    let infoSchedule = null;
+    let missionSchedule = null
+    let realtimeMissionDetailSchedule = null;
+    let clockSchedule = null;
+    let pictorialBarSchedule = null;
+    let latestMissionSchedule = null;
+    let dynamicLineSchedule = null;
+
+    let pictorialBarChart = echarts.init(pictorialBarDom)
+    let circleChart = echarts.init(circleChartDom)
+    let scatterChart = echarts.init(scatterChartDom)
+    let dynamicLineChart = echarts.init(dynamicLineChartDom)
+
+    // 最新研判任务刷新
+    async function handlePagination () {
+        document.getElementById("latestMissionId").style.animation = 'bounceToRight ease 0.6s'
+        document.getElementById("latestMissionKeyword").style.animation = 'bounceToRight ease 0.6s'
+        document.getElementById("latestMissionTitle").style.animation = 'bounceToRight ease 0.7s'
+        document.getElementById("latestMissionSource").style.animation = 'bounceToRight ease 0.8s'
+        document.getElementById("latestMissionDate").style.animation = 'bounceToRight ease 0.9s'
+        document.getElementById("latestMissionResult").style.animation = 'bounceToRight ease 1s'
+        document.getElementById("latestMissionGrade").style.animation = 'bounceToRight ease 1s'
+        setTimeout(async () => {
+            await queryLatestMission()
+            document.getElementById("latestMissionId").style.animation = 'bounceOutRight ease 0.6s'
+            document.getElementById("latestMissionKeyword").style.animation = 'bounceOutRight ease 0.6s'
+            document.getElementById("latestMissionTitle").style.animation = 'bounceOutRight ease 0.7s'
+            document.getElementById("latestMissionSource").style.animation = 'bounceOutRight ease 0.8s'
+            document.getElementById("latestMissionDate").style.animation = 'bounceOutRight ease 0.9s'
+            document.getElementById("latestMissionResult").style.animation = 'bounceOutRight ease 1s'
+            document.getElementById("latestMissionGrade").style.animation = 'bounceOutRight ease 1s'
+        }, 500)
+    }
+
+    // 计算当前日期与时间
+    function currentDatetime () {
+        const date = new Date()
+        let d = date.getFullYear() + '年' + (date.getMonth()+1) + '月' + date.getDate() + '日'
+        let datetime = ' ' + d + (date.getHours() < 10 ? '0' + date.getHours(): date.getHours()) + ':'
+        datetime += (date.getMinutes() < 10 ? '0' + date.getMinutes(): date.getMinutes()) + ':'
+        datetime += date.getSeconds() < 10 ? '0'+ date.getSeconds() : date.getSeconds()
+        return [d, datetime]
+    }
+    function initClockSchedule() {
+        let dates = currentDatetime()
+        $('#footer-currentTime').text(dates[1])
+        clockSchedule = setInterval(() => {
+            $('#footer-currentTime').text(currentDatetime()[1])
+        }, 1000)
+        $('#left-block-date').text(dates[0])
+    }
+    initClockSchedule()
+
+    //  获取系统信息
+    function queryTotalSystemInfo() {
+        $.post("/dashboard/system-info", function (result) {
+            if (result) {
+                $('#runtimeTotal').text(result.runtimeTotal)
+                $('#sourceTotal').text(result.sourceTotal)
+                $('#detectTotal').text(result.missionTotal)
+                $('#warningTotal').text(result.warningTotal)
+            }
+        });
+    }
+    queryTotalSystemInfo()
+
+    // 获取每日统计信息
+    function queryCurrentDayInfo() {
+        $.post("/dashboard/day-info", function (result) {
+            console.log(result)
+            $('#todayMissionCount').text(result.missionTotal ? result.missionTotal: 0 )
+            $('#todayDetectCount').text(result.infoTotal ? result.infoTotal: 0)
+            $('#todayWarningCount').text(result.warningTotal ? result.warningTotal: 0)
+            $('#todayKeywords').text(result.keywords)
+            $('#todaySources').text(result.sources)
+        })
+    }
+    queryCurrentDayInfo()
+
+    // 获取任务执行情况
+    function queryMission() {
+        $.post("/mission/realtime", {missionId: missionId}, function (result) {
+            if (result) {
+                missionId = result.missionId
+                $("#missionId").text(result.missionId)
+                $("#missionKeyword").text(result.keywords)
+                $("#missionDevice").text(result.deviceId)
+                $("#missionSum").text(result.collectSum ? result.collectSum: 0)
+                $('#missionWarningNum').text(result.warningSum)
+
+                // 平台任务数
+                const sources = result.sources, maxTotal = Object.values(sources[0])[0]
+                let sourcesListHtml = ""
+                if (sources.length > 4) {
+                    sourcesListHtml += "<marquee class='sources-list' scrollamount='3'" +
+                        " direction='up' onmouseover='this.stop();' onmouseout='this.start();'>"
+                } else {
+                    sourcesListHtml += "<marquee class='sources-list' scrollamount='0'" +
+                        " direction='up' onmouseover='this.stop();' onmouseout='this.start();'>"
+                }
+                for (let i in sources) {
+                    let name = Object.keys(sources[i])[0], total = Object.values(sources[i])[0]
+                    if (sources.length <= 4) {
+                        sourcesListHtml += "<div class='source-row' style='height: 80%;'>"
+                    }else {
+                        sourcesListHtml += "<div class='source-row'>"
+                    }
+                    sourcesListHtml += "<div class='source'>" + name + "</div>"
+                    sourcesListHtml += "<div class='value'>"
+                    sourcesListHtml += "<div class='base-status'>"
+                    sourcesListHtml += "<div style='width: " + (total/maxTotal*100) + "%; height: 50%; background: #8ba3e8; border-radius: 100vw'></div>"
+                    sourcesListHtml += "</div><div class='base-status' style='width: 40%'>" + total + "条</div>"
+                    sourcesListHtml += "</div></div>"
+                }
+                sourcesListHtml += "</marquee>"
+                $('#mission-sources-list').html(sourcesListHtml)
+
+                // 进度条
+                let progressHtml = ""
+                progressHtml += "<div class=\"progress\" style=\"width: 70%; --bs-progress-height:2vh;\" role=\"progressbar\" " +
+                    " aria-valuemin=\"0\" aria-valuemax=\"100\">"
+                if (result.progress >= 40) {
+                    progressHtml += "<div class=\"progress-bar progress-bar-striped progress-bar-animated\" style=\"width:" + result.progress + "%\">"
+                    progressHtml += "任务进度:" + result.progress + "% (" + (Math.ceil(result.missionSum * result.progress/100)) + "/" + result.missionSum + ")"
+                    progressHtml += "</div></div>"
+                } else {
+                    if(result.progress > 0) {
+                        progressHtml += "<div class=\"progress-bar progress-bar-striped progress-bar-animated\" style=\"width:30%\"></div>"
+                    }
+                    progressHtml += "<div style='color: #3a8ee6;font-weight: bold; font-size: 0.7vw'>" +
+                        "任务进度:" + result.progress + "% (" + Math.ceil(result.missionSum * result.progress/100) + "/" + result.missionSum + ")"
+                        + "</div></div>"
+                }
+
+                $("#mission-progress").html(progressHtml)
+
+                initCircleChart(result)
+            }
+        })
+    }
+    queryMission()
+
+    // 实时预警信息
+    function queryRealtimeMissionDetails() {
+        $.post("/api/missiondetail/realtime", { limit: 5 }, function (result) {
+            if(result) {
+                let dataHtml = ''
+                for(let i=0; i<result.length; i++) {
+                    let rowHtml = "<div class='row-data' onclick='window.open(\"" + result[i].link +"\", \"_blank\")'>"
+                    rowHtml += "<div class='data-column'><span style='overflow: hidden; white-space: nowrap; text-overflow: ellipsis'>"
+                        + (result[i].keywords ? result[i].keywords: '无信息')
+                        + "</span></div>"
+                    if(result[i].title) {
+                        rowHtml += "<div class='data-column'><marquee scrollamount='4' direction='left' onmouseover=\"this.stop();\" onmouseout=\"this.start();\">"
+                            + result[i].title
+                            + "</marquee></div>"
+                    }else {
+                        rowHtml += "<div class='data-column'>无预警信息</div>"
+                    }
+                    rowHtml += "<div class='data-column'>" + result[i].source + "</div>"
+                    rowHtml += "<div class='data-column' style='width: 25%'>" + result[i].date + "</div>"
+                    rowHtml += "<div class='data-column' style='width: 15%'>" + result[i].level + "</div>"
+                    rowHtml += "</div>"
+                    dataHtml += rowHtml
+                }
+
+                $('#tableData').html(dataHtml)
+            }
+        })
+    }
+    queryRealtimeMissionDetails()
+
+    // 最新研判任务
+    async function queryLatestMission () {
+        $.post("/mission/latest", { id: latestMissionId }, function (result) {
+            if(result) {
+                latestMissionId = result.missionId
+                $('#latestMissionId').text(result.missionId)
+                $('#latestMissionKeyword').text(result.keywords)
+                $('#latestMissionDate').text(result.date)
+                $('#latestMissionSource').text(result.sources)
+                $('#latestMissionGrade').text(result.warningGrade)
+                if(result.title && result.title.length > 0) {
+                    $('#latestMissionTitle').html("<marquee class='row-link-value' onclick='window.open(\"" + result.link +"\", \"_blank\")' direction=\"left\" onmouseover=\"this.stop();\" onmouseout=\"this.start();\">" + result.title + "</marquee>")
+                }else {
+                    $('#latestMissionTitle').text("研判任务正在探测中......")
+                }
+                rateStr = ""
+                if(result.overallRate > 0) {
+                    rateStr += "相似度" + result.overallRate + "%"
+                }
+                // if(result.textSimilarityRate > 0) {
+                //     rateStr += "文本相似度" + result.textSimilarityRate + "%"
+                // }
+                // if(result.imageRate > 0) {
+                //     rateStr += rateStr.length ? " / ": ""
+                //     rateStr += "图片相似度" + result.imageRate + "%"
+                // }
+                // if(result.videoRate > 0) {
+                //     rateStr += rateStr.length ? " / ": ""
+                //     rateStr += "视频相似度" + result.videoRate + "%"
+                // }
+                // if(result.audioRate > 0) {
+                //     rateStr += rateStr.length ? " / ": ""
+                //     rateStr += "音频相似度" + result.audioRate + "%"
+                // }
+                if(rateStr.length >= 22) {
+                    $('#latestMissionResult').html("<marquee direction=\"left\" onmouseover=\"this.stop();\" onmouseout=\"this.start();\">" + rateStr + "</marquee>")
+                }else {
+                    $('#latestMissionResult').text(rateStr)
+                }
+            }
+        })
+    }
+    queryLatestMission()
+
+    // 获取屏幕宽度并计算字体大小比例
+    function fontSize(res){
+        let clientWidth = window.innerWidth||document.documentElement.clientWidth||document.body.clientWidth;
+        if (!clientWidth) return;
+        let fontSize = 100 * (clientWidth / 1920);
+        return res * fontSize;
+    }
+
+    // 自适应饼状图位置
+    function pieRadius(dom, innerRate, outRate) {
+        if(dom) {
+            const width = dom.clientWidth
+            const height = dom.clientHeight
+            return [innerRate * width, height * outRate]
+        }
+        return ["10%", "50%"]
+    }
+
+    // 饼状图位置计算
+    function piePosition(dom, left, center) {
+        if(dom) {
+            const width = dom.clientWidth
+            const height = dom.clientHeight
+            return [left * width, height * center]
+        }
+        return ['50%', '50%']
+    }
+
+    // ================ 定时任务 =================
+    // 探测任务动画切换
+    function initMissionScheduled() {
+        missionSchedule = setInterval(() => {
+            const missionDom = document.getElementById("mission-content")
+            missionDom.style.animation = 'bounceToRight ease 0.8s'
+            setTimeout(async () => {
+                await queryMission()
+                missionDom.style.animation = 'bounceOutRight ease 0.8s'
+            }, 400)
+        }, 15 * 1000)
+    }
+    initMissionScheduled()
+
+    // 实时预警信息定时任务
+    function initRealtimeMissionDetailSchedule() {
+        realtimeMissionDetailSchedule = setInterval(() => {
+            document.getElementById("tableData").classList.remove('appear')
+            document.getElementById("tableData").classList.add("disappear")
+            setTimeout(() => {
+                queryRealtimeMissionDetails()
+                document.getElementById("tableData").classList.remove("disappear")
+                document.getElementById("tableData").classList.add('appear')
+            }, 600)
+        }, 8 * 1000)
+    }
+    initRealtimeMissionDetailSchedule()
+
+    // 系统信息和每日信息定时任务
+    function initInfoSchedule() {
+        infoSchedule = setTimeout(() => {
+            queryTotalSystemInfo()
+            queryCurrentDayInfo()
+        }, 60 * 1000)
+    }
+    initInfoSchedule()
+
+    // 最新研判任务
+    function initLatestMissionSchedule () {
+        latestMissionSchedule = setInterval(() => {
+            handlePagination()
+        }, 12 * 1000)
+    }
+    initLatestMissionSchedule()
+
+    // 信息源热度定时任务
+    function initDynamicLineSchedule () {
+        dynamicLineSchedule = setInterval(() => {
+            if(dynamicLineChart) {
+                dynamicLineChart.dispose()
+            }
+            dynamicLineChart = echarts.init(dynamicLineChartDom)
+            initDynamicLineChart()
+        }, 60 * 1000)
+    }
+    initDynamicLineSchedule()
+    // ======================================
+
+
+    // ==============  数据图  ================
+    // 初始化动态柱状图
+    let picData = [], xAxis = []
+    let optionIndex = 0;
+    function calcLabelWidth (res) {
+        const domWidth = pictorialBarDom.clientWidth
+        return domWidth * res
+    }
+    let pictorialBarOptions = null;
+    async function initPicOptions() {
+        pictorialBarOptions = [
+            {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    containLabel: true,
+                    top: '15%',
+                    left: '2%',
+                    width: '95%',
+                    height: '80%'
+                },
+                xAxis: {
+                    data: xAxis,
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: {
+                        show: true,
+                        interval: 0,
+                        width: calcLabelWidth(0.20),
+                        fontSize: fontSize(0.14),
+                        color: '#FFFFFF',
+                        overflow: 'truncate',
+                        ellipsis: '...'
+                    },
+                    axisPointer: {
+                        label: {
+                            show: false,
+                        }
+                    }
+                },
+                yAxis: {
+                    splitLine: { show: false },
+                    axisLabel: { show: false },
+                    axisTick: { show: false },
+                    axisLine: { show: false }
+                },
+                animationDurationUpdate: 500,
+                series: [
+                    {
+                        id: 'total',
+                        type: 'bar',
+                        barMinHeight: '10%',
+                        barWidth: '30%',
+                        label: {
+                            show: true,
+                            position: 'top',
+                            fontSize: fontSize(0.14),
+                            color: '#FFFFFF',
+                            overflow: 'truncate'
+                        },
+                        barCategoryGap: '10%',
+                        universalTransition: {
+                            enabled: true,
+                            delay: function (idx, total) {
+                                return (idx / total) * 1000;
+                            }
+                        },
+                        data: picData,
+                    },
+                ]
+            },
+            {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    containLabel: true,
+                    top: '15%',
+                    left: '2%',
+                    width: '95%',
+                    height: '80%'
+                },
+                xAxis: {
+                    data: xAxis,
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: {
+                        fontSize: fontSize(0.14),
+                        color: '#FFFFFF',
+                        interval: 0,
+                        width: calcLabelWidth(0.20),
+                        overflow: 'truncate',
+                        ellipsis: '...'
+                    },
+                    axisPointer: {
+                        label: {
+                            show: false,
+                        }
+                    }
+                },
+                yAxis: {
+                    splitLine: { show: false },
+                    axisLabel: { show: false },
+                    axisTick: { show: false },
+                    axisLine: { show: false }
+                },
+                animationDurationUpdate: 500,
+                series: [
+                    {
+                        id: 'total',
+                        type: 'pictorialBar',
+                        barMinHeight: '10%',
+                        label: {
+                            show: true,
+                            position: 'top',
+                            fontSize: fontSize(0.15),
+                            color: '#FFFFFF',
+                        },
+                        symbolRepeat: true,
+                        symbolSize: ['30%', '25%'],
+                        barCategoryGap: '10%',
+                        universalTransition: {
+                            enabled: true,
+                            delay: function (idx, total) {
+                                return (idx / total) * 1000;
+                            }
+                        },
+                        data: picData
+                    },
+                ]
+            }
+        ]
+    }
+    async function makeOptions(symbol) {
+        await $.post("/mission/mostWarning", { limit: 5 }, function (result) {
+            if(result) {
+                xAxis = [], picData = []
+                for(let i=0; i<result.length; i++) {
+                    const item = result[i];
+                    xAxis.push(item.keywords)
+                    picData.push({
+                        value: item.warningNum,
+                        symbol: symbol,
+                    })
+                }
+                initPicOptions()
+            }
+        })
+    }
+    async function initPictorialBar() {
+        await makeOptions('rect')
+        pictorialBarOptions && pictorialBarChart.setOption(pictorialBarOptions[optionIndex])
+        pictorialBarSchedule = setInterval(async function () {
+            optionIndex = (optionIndex + 1) % pictorialBarOptions.length;
+            if (optionIndex === 0) {
+                await makeOptions("rect")
+            }
+            pictorialBarOptions && pictorialBarChart.setOption(pictorialBarOptions[optionIndex]);
+        }, 5 * 1000);
+    }
+    initPictorialBar()
+
+    // 初始化高中低预警信息数饼状图
+    let circleOption = null;
+    function initCircleChart(data) {
+        circleChart = echarts.init(circleChartDom);
+        highCnt = data.highLevelsCount; midCnt = data.midLevelsCount; lowCnt = data.lowLevelsCount;
+        // const highCnt = 300, midCnt = 100, lowCnt = 100;
+        const showAllLabels = (highCnt === 0 && midCnt === 0 && lowCnt === 0)
+
+        circleOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: (params) => {
+                    return '<p style="font-weight: bold; margin-bottom: 0">' + params.name + '信息数:</p> <br/>' +
+                        '<p style="margin-bottom: 0; font-weight: bold;">' +
+                        params.value + '&nbsp; (' +  params.percent  + '&nbsp;%)' + '</p>'
+                }
+            },
+            legend: {
+                show: true,
+                icon: 'circle',
+                textStyle: {
+                    color: '#FFFFFF',
+                    fontSize: fontSize(0.13),
+                },
+                orient: 'vertical',
+                align: 'right',
+                left: '0',
+                top: '25%'
+            },
+            series: [
+                {
+                    name: 'MissionLevel',
+                    type: 'pie',
+                    radius: pieRadius(circleChartDom, 0.2, 0.2),
+                    center: piePosition(circleChartDom, 0.67, 0.5),
+                    showEmptyCircle: false,
+                    avoidLabelOverlap: true,
+                    minAngle: 0,
+                    startAngle: 0,
+                    labelLine: {
+                        show: false
+                    },
+                    label: {
+                        show: false,
+                        fontSize: fontSize(0.14),
+                        color: '#FFFFFF',
+                        formatter: (params) => {
+                            return params.value + "条"
+                        },
+                        overflow: 'none'
+                    },
+                    data: [
+                        {
+                            value: lowCnt,
+                            name: "轻度预警",
+                            label: {
+                                show: showAllLabels || lowCnt !== 0
+                            },
+                            itemStyle: {
+                                color: "#2598BC"
+                            }
+                        },
+                        {
+                            value: midCnt,
+                            name: "中度预警",
+                            label: {
+                                show: showAllLabels || midCnt !== 0
+                            },
+                            itemStyle: {
+                                color: "#E5AA25"
+                            }
+                        },
+                        {
+                            value: highCnt,
+                            name: "高度预警",
+                            label: {
+                                show: showAllLabels || highCnt !== 0
+                            },
+                            itemStyle: {
+                                color: "#C42267"
+                            }
+                        }
+                    ],
+                }
+            ],
+        };
+        circleChart.setOption(circleOption);
+    }
+
+    // 初始化散点图
+    let scatterData = [], days = [], scatterOption = null;
+    function calculateScatter(data) {
+        if(data[2] < 1) {
+            return 0
+        }else if(data[2] <= 256){
+            return Math.atan(data[2]) * 8
+        }else {
+            return Math.atan(data[2]) * 16
+        }
+    }
+    function initScatterChart() {
+        scatterChart = echarts.init(scatterChartDom)
+        $.get("statistics/warning_weeks", function (result) {
+            console.log(result);
+            if(result) {
+                scatterData = result
+                for(let i=0; i<result[0].length; i++) {
+                    days.push(result[0][i][0])
+                }
+
+                scatterOption = {
+                    tooltip: {
+                        showDelay: 0,
+                        formatter: function (params) {
+                            return params.value[0] + "</br><p style='font-weight: bold; padding: 0;'>" +
+                                params.value[3] + "数: &nbsp;" + params.value[1] + "条" + "</p>"
+                        }
+                    },
+                    grid: {
+                        left: '6%',
+                        top: '15%',
+                        width: '90%',
+                        height: '75%'
+                    },
+                    xAxis: {
+                        data: days,
+                        nameTextStyle: {
+                            fontSize: fontSize(0.13)
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '单位/次',
+                        scale: true,
+                        min: 0,
+                        minInterval: 1,
+                        splitLine: {
+                            show: false,
+                        },
+                        label: "单位:次",
+                        nameTextStyle: {
+                            fontSize: fontSize(0.13)
+                        },
+                        axisLabel: {
+                            fontSize: fontSize(0.13)
+                        }
+                    },
+                    axisLine: {
+                        show: true
+                    },
+                    legend: {
+                        show: true,
+                        right: '5%',
+                        top: '2%',
+                        textStyle: {
+                            color: '#FFFFFF',
+                            fontSize: fontSize(0.14),
+                        },
+                        formatter: (name) => {
+                            if(name === 'high') {
+                                return '高度预警'
+                            }else if(name === 'mid') {
+                                return '中度预警'
+                            }else {
+                                return '轻度预警'
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'high',
+                            data: scatterData[0],
+                            type: 'scatter',
+                            symbolSize: calculateScatter,
+                            emphasis: {
+                                focus: 'series',
+                                label: {
+                                    show: false,
+                                }
+                            },
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowColor: 'rgba(120, 36, 50, 0.5)',
+                                shadowOffsetY: 5,
+                                color: new echarts.graphic.RadialGradient(0.4, 0.3, 1, [
+                                    {
+                                        offset: 0,
+                                        color: 'rgb(251, 118, 123)'
+                                    },
+                                    {
+                                        offset: 1,
+                                        color: 'rgb(204, 46, 72)'
+                                    }
+                                ])
+                            }
+                        },
+                        {
+                            name: 'mid',
+                            data: scatterData[1],
+                            type: 'scatter',
+                            symbolSize: calculateScatter,
+                            emphasis: {
+                                focus: 'series',
+                                label: {
+                                    show: false,
+                                    formatter: function (param) {
+                                        return param.data[3];
+                                    },
+                                    position: 'top'
+                                }
+                            },
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowColor: 'rgb(94,93,20)',
+                                shadowOffsetY: 5,
+                                color: new echarts.graphic.RadialGradient(0.4, 0.3, 1, [
+                                    {
+                                        offset: 0,
+                                        color: 'rgb(237,234,23)'
+                                    },
+                                    {
+                                        offset: 1,
+                                        color: 'rgb(179,176,10)'
+                                    }
+                                ])
+                            }
+                        },
+                        {
+                            name: 'low',
+                            data: scatterData[2],
+                            type: 'scatter',
+                            symbolSize: calculateScatter,
+                            emphasis: {
+                                focus: 'series',
+                                label: {
+                                    show: false,
+                                    formatter: function (param) {
+                                        return param.data[3];
+                                    },
+                                    position: 'top'
+                                }
+                            },
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowColor: 'rgba(25, 100, 150, 0.5)',
+                                shadowOffsetY: 5,
+                                color: new echarts.graphic.RadialGradient(0.4, 0.3, 1, [
+                                    {
+                                        offset: 0,
+                                        color: 'rgb(129, 227, 238)'
+                                    },
+                                    {
+                                        offset: 1,
+                                        color: 'rgb(25, 183, 207)'
+                                    }
+                                ])
+                            }
+                        }
+                    ]
+                };
+
+                scatterOption && scatterChart.setOption(scatterOption);
+            }
+        })
+    }
+    initScatterChart()
+
+    // 初始化动态折线图
+    let dynamicLineOption = {}, dynamicLineData = [];
+    function initDynamicLineChart() {
+        $.post("/statistics/top_sources", {topN: 5}, function (result) {
+            if (result) {
+                dynamicLineData = result
+                run(result.slice(0, result.length - 1), result[result.length - 1])
+            }
+        })
+    }
+    function run(_rawData, sources) {
+        const seriesList = [];
+        let datasetWithFilters = [];
+        echarts.util.each(sources, function (source) {
+            let datasetId = 'data_' + source
+            datasetWithFilters.push({
+                id: datasetId,
+                fromDatasetId: 'dataset_raw',
+                transform: {
+                    type: 'filter',
+                    config: {
+                        and: [
+                            { dimension: 'uuid', '=': source }
+                        ]
+                    }
+                }
+            });
+            seriesList.push({
+                type: 'line',
+                datasetId: datasetId,
+                showSymbol: false,
+                repeat: true,
+                // name: source,
+                endLabel: {
+                    show: true,
+                },
+                labelLayout: {
+                    moveOverlap: 'shiftY'
+                },
+                emphasis: {
+                    focus: 'series'
+                },
+                encode: {
+                    x: 'time',
+                    y: 'total',
+                    label: ['label'],
+                    itemName: 'label',
+                    tooltip: ['label', 'total']
+                }
+            });
+        });
+        dynamicLineOption = {}
+        dynamicLineOption = {
+            animationDuration: 10000,
+            dataset: [
+                {
+                    id: 'dataset_raw',
+                    source: _rawData
+                },
+                ...datasetWithFilters
+            ],
+            tooltip: {
+                order: 'valueDesc',
+                trigger: 'axis',
+                formatter: (params) => {
+                    let html = '<span style="font-weight: bold">日期: &nbsp;' + params[0].value[2] + "</span></br>"
+                    for (let i=0; i<params.length; i++) {
+                        html += params[i].data[1] + ": &nbsp;" + params[i].value[0] + "条</br>"
+                    }
+                    return html
+                }
+            },
+            xAxis: {
+                type: 'category',
+                nameLocation: 'middle'
+            },
+            yAxis: {
+                name: '单位/条',
+                splitLine: {
+                    show: false,
+                }
+            },
+            grid: {
+                left: '8%',
+                top: '22%',
+                width: '75%',
+                height: '65%'
+            },
+            series: seriesList
+        };
+        dynamicLineOption && dynamicLineChart.setOption(dynamicLineOption);
+    }
+    initDynamicLineChart()
+    // ==============================
+
+
+    // 销毁定时任务
+    function destroySchedules() {
+        if(missionSchedule) {
+            window.clearInterval(missionSchedule)
+        }
+        if(pictorialBarSchedule) {
+            window.clearInterval(pictorialBarSchedule)
+        }
+        if(realtimeMissionDetailSchedule) {
+            window.clearInterval(realtimeMissionDetailSchedule)
+        }
+        if(infoSchedule) {
+            window.clearInterval(infoSchedule)
+        }
+        if(clockSchedule) {
+            window.clearInterval(clockSchedule)
+        }
+        if(latestMissionSchedule) {
+            window.clearInterval(missionSchedule)
+        }
+        if(dynamicLineSchedule) {
+            window.clearInterval(dynamicLineSchedule)
+        }
+    }
+
+    // 销毁所有图表
+    function disposeAllCharts() {
+        if(circleChart) {
+            circleChart.dispose()
+            circleChart = null;
+        }
+        if(pictorialBarChart) {
+            pictorialBarChart.dispose()
+            pictorialBarChart = null;
+        }
+        if(scatterChart) {
+            scatterChart.dispose()
+            scatterChart = null;
+        }
+        if(dynamicLineChart) {
+            dynamicLineChart.dispose()
+            dynamicLineChart = null;
+        }
+    }
+
+    // ============== 图表自适应大小  =================
+    function resizeCircleChart() {
+        if(circleChart) {
+            circleChart.dispose()
+        }
+        initCircleChart({
+            highLevelsCount: highCnt,
+            midLevelsCount: midCnt,
+            lowLevelsCount: lowCnt
+        })
+    }
+
+    function resizeScatterChart() {
+        if(scatterChart) {
+            scatterChart.dispose()
+        }
+        scatterChart = echarts.init(scatterChartDom)
+        scatterOption && scatterChart.setOption(scatterOption)
+    }
+
+    function resizeDynamicLine() {
+        if(dynamicLineChart) {
+            dynamicLineChart.dispose()
+        }
+        dynamicLineChart = echarts.init(dynamicLineChartDom)
+        run(dynamicLineData.slice(0, dynamicLineData.length - 1), dynamicLineData[dynamicLineData.length - 1])
+    }
+
+    async function resizePictorialBar() {
+        if(pictorialBarSchedule) {
+            window.clearInterval(pictorialBarSchedule)
+        }
+        if(pictorialBarChart) {
+            pictorialBarChart.dispose()
+        }
+        pictorialBarChart = echarts.init(pictorialBarDom)
+        await initPicOptions()
+        pictorialBarSchedule = setInterval(async function () {
+            optionIndex = (optionIndex + 1) % pictorialBarOptions.length;
+            if (optionIndex === 0) {
+                pictorialBarOptions = await makeOptions("rect")
+            }
+            pictorialBarChart.setOption(pictorialBarOptions[optionIndex]);
+        }, 10 * 1000);
+        pictorialBarOptions && pictorialBarChart.setOption(pictorialBarOptions[optionIndex])
+    }
+
+    /**
+     * 跳转到主页
+     */
+    let globalUserType = null;
+
+    // 获取当前用户信息的函数
+    async function fetchCurrentUser() {
+        try {
+            const response = await fetch('/getCurrentUser');
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const userDTO = await response.json();
+            globalUserType = userDTO.userType; // 假设 UserDTO 中有一个 userType 字段
+            console.log('User Type:', globalUserType);
+        } catch (error) {
+            console.error('There was a problem with the fetch operation:', error);
+        }
+    }
+
+    // 修改 handleGotoHome 函数以使用全局 userType
+    async function handleGotoHome() {
+        await fetchCurrentUser();
+        if (globalUserType === "AUDITOR") {
+            window.location.href = "https://192.168.17.243/auth/audit";
+        } else {
+            window.location.href = "https://192.168.17.243/task/list";
+        }
+    }
+
+    // echarts 自适应大小
+    window.addEventListener("resize", () => {
+        resizeCircleChart()
+        resizeScatterChart()
+        resizeDynamicLine()
+        resizePictorialBar()
+    })
+
+    // 网页刷新或关闭回调
+    window.addEventListener("beforeunload", (event) => {
+        destroySchedules()
+        disposeAllCharts()
+    });
+</script>
+</body>
+</html>

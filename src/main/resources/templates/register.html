@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: radial-gradient(circle, rgba(10, 31, 61, 1), rgba(26, 61, 102, 1));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* 动态多彩渐变背景 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a1f3d, #1a3d66, #0055aa, #00ccff);
+            background-size: 400% 400%;
+            z-index: -2;
+            animation: gradientAnimation 15s ease infinite;
+        }
+
+        @keyframes gradientAnimation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 星空效果 */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: transparent;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle 5s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 光线穿梭效果 */
+        .light-beam {
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            width: 2px;
+            height: 1000px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+            animation: lightBeamAnimation 5s linear infinite;
+            transform: rotate(45deg);
+        }
+
+        @keyframes lightBeamAnimation {
+            0% {
+                transform: translateX(-50vw) rotate(45deg);
+            }
+            100% {
+                transform: translateX(50vw) rotate(45deg);
+            }
+        }
+
+        /* 容器样式 */
+        .container {
+            background-color: #fff;
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            //border-radius: 10px;
+            //box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: 2px;
+            color: #87a4ab;
+            //text-shadow: 0 0 8px rgba(0, 204, 255, 0.7);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #87a4ab;
+        }
+
+        /* 输入框样式 */
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #c8d3d5;
+            border-radius: 4px;
+            font-size: 16px;
+            color: #869193;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: border-color 0.3s, box-shadow 0.3s;
+            //box-shadow: inset 0 0 10px rgba(0, 204, 255, 0.5);
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #00ccff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 204, 255, 0.8);
+        }
+
+        /* 提交按钮样式 */
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: rgba(0, 121, 254, 1);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 204, 255, 0.3);
+        }
+
+        button[type="submit"]:hover {
+            background-color: #00aaff;
+            transform: translateY(-3px);
+        }
+
+        /* 错误和成功消息显示 */
+        .error {
+            color: red;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .success {
+            color: lightgreen;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .register-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #adb3b4;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .register-link:hover {
+            color: #00ccff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<!-- 星空效果 -->
+<div class="stars"></div>
+
+<!-- 光线穿梭效果 -->
+<div class="light-beam"></div>
+
+<div class="container">
+    <h2>注册</h2>
+    <form th:action="@{/register}" th:object="${user}" method="post" onsubmit="return validatePasswords()">
+        <!-- 表单内容 -->
+        <div class="form-group">
+            <label for="username">用户名:</label>
+            <input type="text" id="username" th:field="*{userName}" required>
+            <div th:if="${#fields.hasErrors('userName')}" class="error">
+                <p th:errors="*{userName}"></p>
+            </div>
+        </div>
+
+
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" name="password" required>
+            <div id="passwordError" style="display:none; color: red;"></div> <!-- 错误提示在这里 -->
+        </div>
+        <div class="form-group">
+            <label for="confirmPassword">确认密码</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required>
+            <div id="confirmPasswordError" style="display:none;">密码不一致！</div>
+        </div>
+
+<!--        <div class="form-group">-->
+<!--            <label for="password">密码:</label>-->
+<!--            <input type="password" id="password" th:field="*{password}" required>-->
+<!--            <div th:if="${#fields.hasErrors('password')}" class="error">-->
+<!--                <p th:errors="*{password}"></p>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="form-group">-->
+<!--            <label for="confirmPassword">确认密码:</label>-->
+<!--            <input type="password" id="confirmPassword" required>-->
+<!--            <div id="passwordError" class="error" style="display: none;">两次输入的密码不一致</div>-->
+<!--        </div>-->
+
+        <div class="form-group">
+            <label for="username">邮箱:</label>
+            <input type="text" id="email" th:field="*{email}" required>
+            <div id="emailError" class="error" style="display: none;">邮箱格式不正确</div>
+            <div th:if="${#fields.hasErrors('email')}" class="error">
+                <p th:errors="*{email}"></p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="department">部门:</label>
+            <input type="text" id="department" th:field="*{department}" required>
+            <div th:if="${#fields.hasErrors('department')}" class="error">
+                <p th:errors="*{department}"></p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="username">姓名:</label>
+            <input type="text" id="realName" th:field="*{realName}" required>
+            <div th:if="${#fields.hasErrors('realName')}" class="error">
+                <p th:errors="*{realName}"></p>
+            </div>
+        </div>
+
+
+        <!-- 成功消息显示区域 -->
+        <div th:if="${successMessage}" class="success" id="successMessage">
+            <p th:text="${successMessage}"></p>
+        </div>
+        <div th:if="${error}" class="error">
+            <p th:text="${error}"></p>
+        </div>
+
+        <button type="submit">注册</button>
+    </form>
+    <a th:href="@{/login}" class="register-link">返回登录页面</a>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelector('form').addEventListener('submit', function(event) {
+            event.preventDefault(); // 阻止表单默认提交行为
+
+            if (!validatePasswords()) {
+                return;
+            }
+
+            var formData = new FormData(this);
+            var user = {};
+            formData.forEach((value, key) => user[key] = value);
+
+            fetch('/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(user)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.successMessage) {
+                        var successMessageElement = document.getElementById("successMessage");
+                        if (successMessageElement) {
+                            successMessageElement.style.display = "block";
+                            successMessageElement.innerText = data.successMessage;
+                        }
+                    } else if (data.error) {
+                        var errorElement = document.getElementById("error");
+                        if (errorElement) {
+                            errorElement.style.display = "block";
+                            errorElement.innerText = data.error;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+        });
+
+        document.getElementById("password").addEventListener("input", function() {
+            const password = this.value;
+            const errorContainer = document.getElementById("passwordError");
+
+            // 更新强密码正则表达式，允许更多特殊字符
+            const strongPasswordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+])[A-Za-z\d!@#$%^&*()\-_=+]{8,}$/;
+
+            // 清除之前的错误提示
+            errorContainer.style.display = "none";
+
+            // 如果密码不符合强度标准，显示提示
+            if (!strongPasswordPattern.test(password) && password.length > 0) {
+                errorContainer.textContent = '密码强度不够，要求至少8个字符，包含大小写字母、数字和特殊字符。';
+                errorContainer.style.display = "block";
+            }
+        });
+
+        // 验证密码一致性和邮箱格式
+        function validatePasswords() {
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const email = document.getElementById("email").value;
+            const passwordError = document.getElementById("passwordError");
+            const emailError = document.getElementById("emailError");
+
+            // 清除之前的错误消息
+            emailError.style.display = "none";
+            passwordError.style.display = "none";
+
+            // 密码一致性验证
+            if (password !== confirmPassword) {
+                passwordError.textContent = "密码不一致！";
+                passwordError.style.display = "block";
+                return false;
+            }
+
+            // 邮箱格式验证
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                emailError.style.display = "block";
+                return false;
+            }
+
+            return true;
+        }
+    });
+</script>
+
+
+<!--<script>-->
+<!--    document.querySelector('form').addEventListener('submit', function(event) {-->
+<!--        event.preventDefault(); // 阻止表单默认提交行为-->
+
+<!--        if (!validatePasswords()) {-->
+<!--            return;-->
+<!--        }-->
+
+<!--        var formData = new FormData(this);-->
+<!--        var user = {};-->
+<!--        formData.forEach((value, key) => user[key] = value);-->
+
+<!--        fetch('/register', {-->
+<!--            method: 'POST',-->
+<!--            headers: {-->
+<!--                'Content-Type': 'application/json'-->
+<!--            },-->
+<!--            body: JSON.stringify(user)-->
+<!--        })-->
+<!--            .then(response => response.json())-->
+<!--            .then(data => {-->
+<!--                if (data.successMessage) {-->
+<!--                    document.getElementById("successMessage").style.display = "block";-->
+<!--                    document.getElementById("successMessage").innerText = data.successMessage;-->
+<!--                } else if (data.error) {-->
+<!--                    document.getElementById("error").style.display = "block";-->
+<!--                    document.getElementById("error").innerText = data.error;-->
+<!--                }-->
+<!--            })-->
+<!--            .catch(error => {-->
+<!--                console.error('Error:', error);-->
+<!--            });-->
+<!--    });-->
+
+
+
+<!--    document.getElementById("password").addEventListener("input", function() {-->
+<!--        const password = this.value;-->
+<!--        const errorContainer = document.getElementById("passwordError");-->
+
+<!--        // 更新强密码正则表达式，允许更多特殊字符-->
+<!--        const strongPasswordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+])[A-Za-z\d!@#$%^&*()\-_=+]{8,}$/;-->
+
+<!--        // 清除之前的错误提示-->
+<!--        errorContainer.style.display = "none";-->
+
+<!--        // 如果密码不符合强度标准，显示提示-->
+<!--        if (!strongPasswordPattern.test(password) && password.length > 0) {-->
+<!--            errorContainer.textContent = '密码强度不够，要求至少8个字符，包含大小写字母、数字和特殊字符。';-->
+<!--            errorContainer.style.display = "block";-->
+<!--        }-->
+<!--    });-->
+
+<!--    // 验证密码一致性和邮箱格式-->
+<!--    function validatePasswords() {-->
+<!--        const password = document.getElementById("password").value;-->
+<!--        const confirmPassword = document.getElementById("confirmPassword").value;-->
+<!--        const email = document.getElementById("email").value;-->
+<!--        const passwordError = document.getElementById("passwordError");-->
+<!--        const emailError = document.getElementById("emailError");-->
+
+<!--        // 清除之前的错误消息-->
+<!--        emailError.style.display = "none";-->
+<!--        passwordError.style.display = "none";-->
+
+<!--        // 密码一致性验证-->
+<!--        if (password !== confirmPassword) {-->
+<!--            passwordError.textContent = "密码不一致！";-->
+<!--            passwordError.style.display = "block";-->
+<!--            return false;-->
+<!--        }-->
+
+<!--        // 邮箱格式验证-->
+<!--        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;-->
+<!--        if (!emailPattern.test(email)) {-->
+<!--            emailError.style.display = "block";-->
+<!--            return false;-->
+<!--        }-->
+
+<!--        return true;-->
+<!--    }-->
+<!--    // function validatePasswords() {-->
+<!--    //     const password = document.getElementById("password").value;-->
+<!--    //     const confirmPassword = document.getElementById("confirmPassword").value;-->
+<!--    //     const email = document.getElementById("email").value;-->
+<!--    //     const passwordError = document.getElementById("passwordError");-->
+<!--    //     const emailError = document.getElementById("emailError");-->
+<!--    //-->
+<!--    //     // 清除之前的错误消息-->
+<!--    //     emailError.style.display = "none";-->
+<!--    //     passwordError.style.display = "none";-->
+<!--    //-->
+<!--    //     // 密码验证-->
+<!--    //     if (password !== confirmPassword) {-->
+<!--    //         passwordError.style.display = "block";-->
+<!--    //         return false;-->
+<!--    //     }-->
+<!--    //-->
+<!--    //     // 邮箱格式验证-->
+<!--    //     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;-->
+<!--    //     if (!emailPattern.test(email)) {-->
+<!--    //         emailError.style.display = "block";-->
+<!--    //         return false;-->
+<!--    //     }-->
+<!--    //         return true;-->
+<!--    // }-->
+
+<!--    // 动态生成星星-->
+<!--    const stars = document.querySelector('.stars');-->
+<!--    const starCount = 200;-->
+
+<!--    for (let i = 0; i < starCount; i++) {-->
+<!--        const star = document.createElement('div');-->
+<!--        star.classList.add('star');-->
+<!--        star.style.left = `${Math.random() * 100}%`;-->
+<!--        star.style.top = `${Math.random() * 100}%`;-->
+<!--        star.style.animationDuration = `${Math.random() * 3 + 2}s`;-->
+<!--        stars.appendChild(star);-->
+<!--    }-->
+
+<!--    // 检查是否存在成功消息-->
+<!--    const successMessage = document.getElementById("successMessage");-->
+<!--    if (successMessage) {-->
+<!--        // 设置延迟，3秒后跳转到登录页面-->
+<!--        setTimeout(() => {-->
+<!--            window.location.href = "/login"; // 替换为你的登录页面路径-->
+<!--        }, 3000); // 3000毫秒 = 3秒-->
+<!--    }-->
+
+
+<!--</script>-->
+</body>
+</html>

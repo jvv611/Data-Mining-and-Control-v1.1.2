@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>权限修改</title>
+</head>
+<body>
+<h1>管理员权限修改</h1>
+<form th:action="@{/admin/request-permission-change}" method="post">
+    <label for="userId">用户ID:</label>
+    <input type="number" id="userId" name="userId" required>
+
+    <label for="newPermission">模板使用权限:</label>
+    <select id="newPermission" name="newPermission" required>
+        <option value="0">禁止</option>
+        <option value="1">允许</option>
+    </select>
+
+
+    <button type="submit">提交变更请求</button>
+</form>
+</body>
+</html>

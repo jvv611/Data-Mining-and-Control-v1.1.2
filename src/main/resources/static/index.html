@@ -1,0 +1,47 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <title>Directory Viewer</title>-->
+<!--</head>-->
+<!--<body>-->
+<!--<input type="text" id="directoryPath" placeholder="Enter directory path" value="C:\\Users\\YourUsername\\Documents\\example">-->
+<!--<button id="loadDirectoryButton">Load Directory</button>-->
+<!--<div id="fileList"></div>-->
+
+<!--<script>-->
+<!--    document.getElementById('loadDirectoryButton').addEventListener('click', function() {-->
+<!--        const inputPath = document.getElementById('directoryPath').value;-->
+<!--        const apiUrl = `http://localhost:8443/list-files?path=${encodeURIComponent(inputPath)}`;-->
+
+<!--        fetch(apiUrl)-->
+<!--            .then(response => {-->
+<!--                if (!response.ok) {-->
+<!--                    throw new Error('Network response was not ok');-->
+<!--                }-->
+<!--                return response.json();-->
+<!--            })-->
+<!--            .then(data => {-->
+<!--                const fileListDiv = document.getElementById('fileList');-->
+<!--                fileListDiv.innerHTML = '';-->
+<!--                if (data.length === 0) {-->
+<!--                    fileListDiv.innerHTML = 'No files found in the directory.';-->
+<!--                } else {-->
+<!--                    const ul = document.createElement('ul');-->
+<!--                    data.forEach(file => {-->
+<!--                        const li = document.createElement('li');-->
+<!--                        li.innerText = file;-->
+<!--                        ul.appendChild(li);-->
+<!--                    });-->
+<!--                    fileListDiv.appendChild(ul);-->
+<!--                }-->
+<!--            })-->
+<!--            .catch(error => {-->
+<!--                console.error('Error:', error);-->
+<!--                document.getElementById('fileList').innerHTML = 'Error loading directory.';-->
+<!--            });-->
+<!--    });-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->

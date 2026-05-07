@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>PDF 图表报告下载</title>
+    <style>
+        .filter-box {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+        }
+        .filter-item {
+            margin: 10px 0;
+        }
+        label {
+            display: inline-block;
+            width: 80px;
+        }
+        select {
+            width: 150px;
+            padding: 5px;
+        }
+        button {
+            padding: 8px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+<h1>PDF 报告下载中心</h1>
+
+<!-- 原始英文报告下载 -->
+<button onclick="downloadReport()">下载每日报告（英文）</button>
+
+<!-- 新增图表报告下载区域 -->
+<div class="filter-box">
+    <h3>图表报告配置</h3>
+    <div class="filter-item">
+        <label for="days">天数范围：</label>
+        <select id="days">
+            <option value="7">最近7天</option>
+            <option value="15">最近15天</option>
+            <option value="30">最近30天</option>
+        </select>
+    </div>
+    <div class="filter-item">
+        <label for="level">告警等级：</label>
+        <select id="level">
+            <option value="泄露">泄露事件</option>
+            <option value="告警">系统告警</option>
+        </select>
+    </div>
+    <button onclick="downloadChartReport()">下载图表报告</button>
+</div>
+
+<script>
+    // 原始英文报告下载（保持不变）
+    function downloadReport() {
+        fetch('/download-en-report', {
+            method: 'POST'
+        })
+            .then(response => response.blob())
+            .then(blob => handleDownload(blob, 'report-en.pdf'));
+    }
+
+    // 新版图表报告下载
+    function downloadChartReport() {
+        const params = {
+            days: document.getElementById('days').value,
+            level: document.getElementById('level').value
+        };
+
+        fetch('/download-chart-report', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(params)
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`请求失败: ${response.status}`);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const filename = `chart-report-${params.days}-${params.level}.pdf`;
+                handleDownload(blob, filename);
+            })
+            .catch(error => {
+                console.error('下载失败:', error);
+                alert('报告生成失败，请检查参数配置或稍后重试');
+            });
+    }
+
+    // 通用下载处理器
+    function handleDownload(blob, filename) {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
+</script>
+</body>
+</html>

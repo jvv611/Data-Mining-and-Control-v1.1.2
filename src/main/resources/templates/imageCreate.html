@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>图片监测任务</title>
+  <meta name="description" content="图片监测任务">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--  <link rel="apple-touch-icon" th:href="@{'https://i.imgur.com/QRAUqs9.png'}" href="https://i.imgur.com/QRAUqs9.png">
+  <link rel="shortcut icon" th:href="@{'https://i.imgur.com/QRAUqs9.png'}" href="https://i.imgur.com/QRAUqs9.png">-->
+  <link rel="stylesheet" th:href="@{/lib/normalize.min.css}" href="../static/lib/normalize.min.css">
+  <link rel="stylesheet" th:href="@{/lib/bootstrap.min.css}" href="../static/lib/bootstrap.min.css">
+  <link rel="stylesheet" th:href="@{/lib/font-awesome.min.css}" href="../static/lib/font-awesome.min.css">
+  <link rel="stylesheet" th:href="@{/lib/themify-icons.css}" href="../static/lib/themify-icons.css">
+  <link rel="stylesheet" th:href="@{/lib/pe-icon-7-stroke.min.css}" href="../static/lib/pe-icon-7-stroke.min.css">
+  <link rel="stylesheet" th:href="@{/lib/flag-icon.min.css}" href="../static/lib/flag-icon.min.css">
+  <link rel="stylesheet" th:href="@{/assets/css/cs-skin-elastic.css}" href="../static/assets/css/cs-skin-elastic.css">
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}" href="../static/assets/css/style.css">
+<!--  <link th:href="@{'https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800'}" href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'>-->
+  <style>
+    .user-area a:hover {
+      background: linear-gradient(40deg, #50e3c2, #4a90e2);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+<aside id="left-panel" class="left-panel">
+  <nav class="navbar navbar-expand-sm navbar-default">
+
+    <div id="main-menu" class="main-menu collapse navbar-collapse">
+      <ul class="nav navbar-nav">
+        <li>
+          <a th:href="@{/home}"  href="#"><i class="menu-icon fa fa-laptop"></i>主页 </a>
+        </li>
+        <li class="menu-item-has-children dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-dashboard"></i>任务管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li th:if="${currentUser != null && currentUser.userType == 'USER'}">
+              <i class="fa fa-puzzle-piece"></i><a th:href="@{/Create}" href="missionCreate.html">任务发布</a>
+            </li>
+            <li><i class="fa fa-bars"></i><a th:href="@{/manageMission}" href="missionManage.html">任务列表</a></li>
+            <li><i class="fa fa-paste"></i><a th:href="@{/manageTemplate}" href="templateManage.html">任务模板管理</a></li>
+            <li th:if="${currentUser != null && currentUser.whiteListPer == 1}">
+              <i class="fa fa-filter"></i><a th:href="@{/whitelist}" href="missionManage.html">白名单</a>
+            </li>
+          </ul>
+        </li>
+        <li class="menu-item-has-children dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-bell"></i>告警信息管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-exclamation-circle"></i><a th:href="@{/warningDetails}" href="templateManage.html">告警信息查看</a></li>
+            <li><i class="fa fa-envelope-o"></i><a th:href="@{/warningNotice}" href="missionManage.html">告警通知设置</a></li>
+          </ul>
+        </li>
+        <li class="menu-item-has-children dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-sitemap"></i>设备管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-hdd-o"></i><a th:href="@{/deviceList}" href="deviceManage.html">设备列表</a><li>
+          </ul>
+        <li>
+        <li class="menu-item-has-children dropdown" th:if="${currentUser != null && currentUser.userType == 'ADMIN'}">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-gear"></i>系统管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="menu-icon fa fa fa-lock"></i><a th:href="@{/authorityManage}" href="page-login.html">权限管理</a></li>
+            <li><i class="menu-icon fa fa fa-file-text-o"></i><a th:href="@{/logManage}" href="page-register.html">日志查看</a></li>
+            <li><i class="menu-icon fa fa-user"></i><a th:href="@{/userManage}">用户管理 </a></li>
+          </ul>
+        </li>
+        <li th:if="${currentUser != null && currentUser.userType == 'AUDITOR'}">
+          <a th:href="@{/auditor/view-requests}"><i class="menu-icon fa fa-check-square"></i>授权审核 </a>
+        </li>
+
+
+
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </nav>
+</aside><!-- /#left-panel -->
+
+<!-- Left Panel -->
+
+<!-- Right Panel -->
+
+<div id="right-panel" class="right-panel">
+  <header id="header" class="header">
+    <div class="top-left">
+      <div class="navbar-header">
+        <a class="navbar-brand"><img th:src="@{/images/logo.png}" src="../static/images/logo.png" alt="Logo"></a>
+        <a id="menuToggle" class="menutoggle"><i class="fa fa-bars"></i></a>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="header-menu">
+        <!--        <div class="user-area dropdown float-right" style="margin-right: 50px;">-->
+        <!--          <a th:href="@{/index}" style="text-decoration: none; color: #fff; padding: 8px 15px; border-radius: 5px; background: linear-gradient(45deg, #4a90e2, #50e3c2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); transition: all 0.3s;">-->
+        <!--            驾驶舱展示-->
+        <!--          </a>-->
+        <!--        </div>-->
+        <div class="header-left">
+
+          <div class="dropdown for-notification">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="notification" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+              <i class="fa fa-bell"></i>
+              <span class="count bg-danger">3</span>
+            </button>
+            <div class="dropdown-menu" aria-labelledby="notification" x-placement="bottom-start" style="position: absolute; transform: translate3d(-40px, 56px, 0px); top: 0px; left: 0px; will-change: transform;">
+              <p class="red">待处理告警信息</p>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-warning"></i>
+                <p>重庆马拉松</p>
+              </a>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-warning"></i>
+                <p>重庆马拉松</p>
+              </a>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-warning"></i>
+                <p>重庆马拉松</p>
+              </a>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-ellipsis-h"></i>
+                <p>查看更多</p>
+              </a>
+            </div>
+          </div>
+
+        </div>
+        <div class="user-area dropdown float-right">
+          <a href="#" class="dropdown-toggle active" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <img class="user-avatar rounded-circle" th:src="@{/images/admin1.jpg}" src="../static/images/admin1.jpg" alt="User Avatar">
+          </a>
+          <div class="user-menu dropdown-menu">
+            <!--            <a class="nav-link" th:if="${currentUser != null && currentUser.userType == '管理员'}" th:href="@{/userManage}"><i class="fa fa-user"></i>用户管理</a>-->
+            <a class="nav-link" th:href="@{/updatePassword}"><i class="fa fa-cog"></i>修改密码</a>
+            <a class="nav-link" th:href="@{/logout}" href="#"><i class="fa fa-power-off"></i>注销</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- Header-->
+  <div class="breadcrumbs">
+    <div class="breadcrumbs-inner col-12">
+      <div class="row">
+        <div class="col-sm-8">
+          <div class="page-header float-left">
+            <div class="page-title">
+              <ol class="breadcrumb text-right">
+                <li><a th:href="@{/Create}">普通任务</a></li>
+                <li><a th:href="@{/createSpecial}">特殊搜索引擎任务</a></li>
+                <li>图片监测任务</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="animated fadeIn">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="card">
+            <div class="card-header">
+              <strong>任务发布</strong>
+              <a th:href="@{/manageTemplate}" class="btn btn-primary btn-sm pull-right">
+                <i class="fa fa-plus"></i> 使用模版
+              </a>
+            </div>
+            <div class="card-body card-block">
+              <form id="publishForm" action="/Create/publish" method="post" enctype="multipart/form-data" class="form-horizontal">
+                <div class="row form-group">
+                  <div class="col col-md-3"><label class=" form-control-label">发布者</label></div>
+                  <div class="col-12 col-md-9">
+                    <p class="form-control-static" th:text="${currentUser.realName}">用户1</p>
+                  </div>
+                </div>
+                <!--<div class="row form-group">
+                  <div class="col col-md-3"><label for="textInput" class=" form-control-label">关键词</label></div>
+                  <div class="col-12 col-md-9">
+                    <input type="text" id="textInput" name="keywords" placeholder="输入关键词">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="resetButton">重置</button>
+                    <small id="errorText" class="form-text text-danger"></small>
+                  </div>
+                </div>-->
+                <div class="row form-group">
+                  <div class="col col-md-3"><label for="file-multiple-input1" class=" form-control-label">选择图片</label></div>
+                  <div class="col-12 col-md-9">
+                    <input type="file" id="file-multiple-input1" name="fileMultipleInput" placeholder="选择图片类型文件" class="form-control-file" accept="image/*">
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col col-md-3"><label for="textarea-input" class=" form-control-label">描述</label></div>
+                  <div class="col-12 col-md-9"><textarea name="description" id="textarea-input" rows="9" placeholder="请输入任务描述" class="form-control" style="height:100px"></textarea></div>
+                </div>
+                <div class="row form-group">
+                  <div class="col col-md-3"><label class=" form-control-label">选择设备</label></div>
+                  <div class="col col-md-9" style="display: flex; justify-content: space-between;">
+                    <label><input type="radio" name="platform" value="pc" id="pcRadio" checked> PC</label>
+                    <!--                    <label><input type="radio" name="platform" value="Mobile" id="mobileRadio"> Mobile</label>-->
+                    <a href="#" id="refreshButton"><i class="fa fa-refresh"></i></a>
+                  </div>
+                </div>
+                <div class="row form-group">
+                  <div class="col col-md-3"><label class=" form-control-label">设备列表</label></div>
+                  <div class="col-12 col-md-9" id="deviceOptions">
+
+                  </div>
+                </div>
+                <div class="row form-group">
+                  <div class="col col-md-3"><label class="form-control-label">选择采集源</label></div>
+                  <div class="col col-md-9 d-flex flex-wrap" id="data-resources">
+                    <!-- 动态生成采集源选项 -->
+                  </div>
+                </div>
+
+
+                <div class="row form-group">
+                  <div class="col col-md-3"><label class=" form-control-label">任务类型</label></div>
+                  <div class="col col-md-9">
+                    <label><input type="radio" name="taskType" value="oneTime" id="oneTime" checked> 常规任务</label>
+                    <label><input type="radio" name="taskType" value="cycleTime" id="cycleTime"> 周期任务</label>
+                  </div>
+                </div>
+                <div class="row form-group" id="cycleSelect">
+                  <div class="col col-md-3"><label for="cycle" class=" form-control-label">任务周期</label></div>
+                  <div class="col-12 col-md-2">
+                    <input type="text" id="cycle" name="cycleTime" placeholder="时间（天）" value="1" class="form-control">
+                  </div>
+                  <div class="col-12 col-md-2">
+                    <strong class="form-text">天</strong>
+                  </div>
+                </div>
+                <div class="row form-group" id="freSelect">
+                  <div class="col col-md-3"><label for="selectFre" class=" form-control-label">采集频率</label></div>
+                  <div class="col-12 col-md-5">
+                    <select name="fre" id="selectFre" class="form-control">
+                      <option value="1" selected>1天一次</option>
+                      <option value="2">2天一次</option>
+                      <option value="3">3天一次</option>
+                      <option value="4">4天一次</option>
+                      <option value="5">5天一次</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row form-group">
+                  <div class="col col-md-3"><label for="warningValueSelect" class=" form-control-label">相似度预警值</label></div>
+                  <div class="col-12 col-md-4">
+
+                    <select name="warningValue" id="warningValueSelect" class="form-control-sm form-control">
+                      <option value="70" selected>轻度相似(70%)</option>
+                      <option value="80">中度相似(80%)</option>
+                      <option value="90">高度相似(90%)</option>
+                      <option value="0">自定义输入</option>
+                    </select>
+
+                  </div>
+                  <div id="customWarningValue" style="display: none;">
+                    <input type="text" id="customWarningValueInput" class="form-control-sm form-control" placeholder="请输入自定义值">
+                    <span id="customWarningValueError" style="color: red; display: none;">请输入一个70到100之间的整数</span>
+                  </div>
+                </div>
+
+
+                <!--<div class="row form-group">
+                  <div class="col col-md-3"><label class=" form-control-label">关注信息类型(可多选)</label></div>
+                  <div class="col col-md-9">
+                    <div class="form-check-inline form-check">
+                      <label for="inline-checkbox3" class="form-check-label ">
+                        <input type="checkbox" id="inline-checkbox3" name="collectType" value="0" class="form-check-input" checked>文本
+                      </label>
+                      <label for="inline-checkbox4" class="form-check-label ">
+                        <input type="checkbox" id="inline-checkbox4" name="collectType" value="1" class="form-check-input">图片
+                      </label>
+                      <label for="inline-checkbox5" class="form-check-label ">
+                        <input type="checkbox" id="inline-checkbox5" name="collectType" value="2" class="form-check-input">视频
+                      </label>
+                    </div>
+                  </div>
+                </div>-->
+                <!--<div class="row form-group">
+                  <div class="col col-md-3"><label class=" form-control-label">是否保存为模板</label></div>
+                  <div class="col col-md-9">
+                    <div class="form-check-inline form-check">
+                      <label for="inline-radio1" class="form-check-label ">
+                        <input type="radio" id="inline-radio1" name="isTemplate" value="0" class="form-check-input" checked>否
+                      </label>
+                      <label for="inline-radio2" class="form-check-label ">
+                        <input type="radio" id="inline-radio2" name="isTemplate" value="1" class="form-check-input">是
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row form-group" id="templateName">
+                  <div class="col col-md-3"><label for="name-input" class=" form-control-label">模版名称</label></div>
+                  <div class="col-12 col-md-5"><input type="text" id="name-input" name="name" placeholder="模版名称" class="form-control"><small class="form-text text-muted">为模版命名</small></div>
+                </div>-->
+                <div class="row form-group">
+                  <div class="col">
+                    <div class="col-12 col-md-9" style="margin-left:auto;">
+                      <input class="btn btn-info" type="reset" value="重置">
+                      <button type="submit" class="btn btn-primary" id="submitBtn">发布</button>
+                    </div>
+
+                  </div>
+                </div>
+              </form>
+            </div >
+
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="clearfix"></div>
+
+</div>
+
+<!-- Scripts -->
+<script th:src="@{/jquery/jquery.min.js}" src="../static/jquery/jquery.min.js"></script>
+<script th:src="@{/js/popper.min.js}" src="../static/js/popper.min.js"></script>
+<script th:src="@{/js/bootstrap.min.js}" src="../static/js/bootstrap.min.js"></script>
+<script th:src="@{/js/jquery.matchHeight.min.js}" src="../static/js/jquery.matchHeight.min.js"></script>
+<script th:src="@{/assets/js/main.js}" src="../static/assets/js/main.js"></script>
+<script th:inline="javascript">
+  (function($) {
+    $(document).ready(function() {
+      //let allCollectSources = [];
+      //let mission = [[${mission}]]; // 使用 Thymeleaf 获取 mission 对象
+
+      // 设备类型选择更新采集源和设备
+      fetchAllCollectSources();
+      function fetchAllCollectSources() {
+        const dataResourcesContainer = $('#data-resources');
+        dataResourcesContainer.empty();
+        $.ajax({
+          url: '/api/img-collect-sources',
+          method: 'GET',
+          success: function(sources) {
+            collectSources = sources;
+            collectSources.forEach((source, index) => {
+              const checkboxId = `resource${index}`;
+              const selectId = `select${index}`;
+              const customInputId = `customInput${index}`;
+              const paramDivId = `param-${checkboxId}`;
+
+              // 生成采集源复选框
+              const checkboxHtml = `
+                <div class="form-check col-12 col-md-7 mb-2">
+                    <label class="form-check-label">
+                        <input type="checkbox" id="${checkboxId}" name="dataResource" value="${source.sourceName}*10" class="form-check-input"> ${source.sourceName}
+                    </label>
+                </div>
+            `;
+
+              // 生成参数设置的 div
+              const paramDivHtml = `
+                <div class="col-12 col-md-5 mb-2" id="${paramDivId}" style="display:none;">
+                    <div class="d-flex align-items-center">
+                        <select name="timeRange" id="${selectId}" class="form-control-sm form-control">
+                            <option value="10" selected>简单</option>
+                            <option value="30">详细</option>
+                            <option value="50">全面</option>
+                            <option value="0">自定义输入(0-200)</option>
+                        </select>
+                        <div id="${customInputId}" style="display: none;">
+                            <input type="text" name="timeRange" class="form-control-sm form-control" placeholder="请输入自定义值(0-200)">
+                        </div>
+                    </div>
+                </div>
+            `;
+
+              // 将生成的 HTML 添加到容器中
+              dataResourcesContainer.append(checkboxHtml);
+              dataResourcesContainer.append(paramDivHtml);
+
+              // 给复选框添加 change 事件监听器
+              $(`#${checkboxId}`).on('change', function() {
+                if (this.checked) {
+                  $(`#${paramDivId}`).show();
+                } else {
+                  $(`#${paramDivId}`).hide();
+                }
+              });
+
+              // 初始化下拉框和自定义输入框
+              toggleCustomInput(selectId, customInputId);
+              $(`#${selectId}`).on('change', function() {
+                toggleCustomInput(this.id, customInputId);
+                updateCheckboxValue(checkboxId, this.value);
+              });
+
+              // 监听自定义输入框失去焦点
+              $(`#${customInputId} input[type="text"]`).on('blur', function() {
+                if (!validateCustomInput($(this))) {
+                  alert('请输入一个大于0且小于等于200的整数！');
+                  $(this).val('');
+                  $(this).focus();
+                  return;
+                }
+
+                const customValue = $(this).val();
+                updateCheckboxValue(checkboxId, customValue);
+              });
+            });
+
+          },
+          error: function(error) {
+            console.error('Error fetching collect sources:', error);
+          }
+        });
+      }
+
+
+
+      function toggleCustomInput(selectId, customInputId) {
+        const select = $(`#${selectId}`);
+        const customInput = $(`#${customInputId}`);
+
+        if (select.val() === '0') {
+          customInput.show();
+        } else {
+          customInput.hide();
+          customInput.find('input[type="text"]').val('');
+        }
+      }
+
+      function updateCheckboxValue(checkboxId, timeRange) {
+        const checkbox = $(`#${checkboxId}`);
+        const source = checkbox.val().split('*')[0]; // 获取采集源名称
+
+        // 如果 timeRange 是自定义，则获取自定义输入框的值
+        if (timeRange === '0') {
+          const customInput = $(`#${checkboxId.replace('resource', 'customInput')}`).find('input[type="text"]');
+          timeRange = customInput.val();
+        }
+
+        // 更新复选框的 value
+        checkbox.val(source + '*' + timeRange);
+      }
+
+      function validateCustomInput(input) {
+        const value = input.val();
+        if (value.trim() === '') {
+          return true; // 允许空值
+        }
+
+        const number = parseInt(value, 10);
+        return !isNaN(number) && number > 0 && number <= 200 && Number.isInteger(number);
+      }
+
+      // 选择移动端和PC端点击事件
+      $('input[name="platform"]').on('change', function() {
+        let platform = $(this).val();
+        fetchDevices(platform);
+      });
+
+      // 触发初始的 change 事件
+      $('input[name="platform"]').trigger('change');
+      // 刷新按钮点击事件
+      $('#refreshButton').on('click', function(event) {
+        event.preventDefault(); // 阻止a标签的默认行为
+        $('input[name="platform"]:checked').trigger('change');
+      });
+      // 获取设备列表
+      function fetchDevices(platform) {
+        $.ajax({
+          url: '/Create/devices',
+          type: 'GET',
+          data: { type: platform },
+          success: function(data) {
+            let options = '';
+            if (data.length === 0) {
+              options += `<label>无连接设备</label><br>`;
+            } else {
+              data.forEach(function(device) {
+                options += `<label><input type="checkbox" name="deviceId" value="${device.deviceId}"> ${device.deviceId}</label><br>`;
+              });
+            }
+
+            $('#deviceOptions').html(options);
+          },
+          error: function() {
+            $('#deviceOptions').html('<label>设备查询异常</label><br>');
+          }
+        });
+      }
+
+
+      //周期任务选择事件
+      $(document).ready(function() {
+        // 默认情况下，隐藏周期任务相关的下拉框
+        $('#cycleSelect').hide();
+        $('#freSelect').hide();
+
+        // 监听taskType radio按钮的变化
+        $('input[name="taskType"]').change(function() {
+          if ($(this).val() === 'cycleTime') {
+            // 如果选择了周期任务，显示任务周期和采集频率的下拉框
+            $('#cycleSelect').show();
+            $('#freSelect').show();
+          } else {
+            // 否则，隐藏任务周期和采集频率的下拉框
+            $('#cycleSelect').hide();
+            $('#freSelect').hide();
+          }
+        });
+
+        // 初始状态检查，如果是周期任务，显示相关元素
+        if ($('input[name="taskType"]:checked').val() === 'cycleTime') {
+          $('#cycleSelect').show();
+          $('#freSelect').show();
+        }
+      });
+
+
+      //文件多选显示已选文件名
+      $("#file-multiple-input1").on("change",function(e){
+        var e=e||window.event
+        let _file=e.target.files
+        let names=""
+        if(_file.length>0){
+          for(let i=0;i<_file.length;i++){
+            if(i===_file.length-1){
+              names+=_file[i].name+" "
+            }else{
+              names+=_file[i].name+"<br>"
+            }
+          }
+          $("#filenames").append(names)
+        }else{
+          $("#filenames").append("")
+        }
+      })
+
+
+      //预警值设置
+      $(document).ready(function() {
+        // 监听选择框的变化
+        $('#warningValueSelect').on('change', function() {
+          if ($(this).val() === '0') {
+            $('#customWarningValue').show();
+          } else {
+            $('#customWarningValue').hide();
+            $('#customWarningValueError').hide();
+          }
+        });
+
+      });
+
+      // 封装检查采集源和拼接参数的函数
+      function updateDataResourceValue() {
+        const selectedRadio = $('input[name="dataResource"]:checked');
+        if (selectedRadio.length === 0) {
+          alert('请选择一个采集源！');
+          return null;
+        }
+
+        const resourceId = selectedRadio.attr('id');
+        const resourceValue = selectedRadio.val();
+        const paramId = `#param-${resourceId}`;
+        const $select = $(`${paramId} select`);
+        const selectedValue = $select.val();
+        let finalValue = resourceValue;
+
+        if (selectedValue === '0') {
+          const customInput = $(`#customInput${resourceId.split('resource')[1]} input`).val();
+          if (customInput) {
+            finalValue += `*${customInput}`;
+          } else {
+            alert('自定义输入不能为空');
+            $(`#customInput${resourceId.split('resource')[1]} input`).focus();
+            return null;
+          }
+        } else {
+          finalValue += `*${selectedValue}`;
+        }
+
+        selectedRadio.val(finalValue);
+        return finalValue;
+      }
+
+
+
+      // 提交表单
+      $('#publishForm').on('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        // 检查预警自定义输入值
+        if ($('#warningValueSelect').val() === '0') {
+          var customValue = $('#customWarningValueInput').val();
+          if (!/^[7-9][0-9]$|^100$/.test(customValue)) {
+            $('#customWarningValueError').show();
+            return; // 阻止表单提交
+          } else {
+            $('#customWarningValueError').hide();
+            formData.set('warningValue', customValue); // 设置自定义值
+          }
+        }
+        // 保存原始的 dataResource 值
+        const selectedRadio = $('input[name="dataResource"]:checked');
+        if (selectedRadio.length > 0) {
+          var originalDataResourceValue = selectedRadio.val();
+        }
+
+        const dataResourceValue = updateDataResourceValue();
+        if (dataResourceValue === null) {
+          return;
+        }
+
+
+        console.log(formData);
+
+        $.ajax({
+          url: '/Create/imgPublish',
+          type: 'POST',
+          data: formData,
+          contentType: false,
+          processData: false,
+          success: function(response) {
+            if (response === 'missionCreate') {
+              alert('任务发布成功'); // 显示成功消息
+              $('#publishForm')[0].reset(); // 重置表单
+              window.location.href = '/manageMission'; // 跳转到任务列表页面
+            } else {
+              alert('未知错误，请稍后重试。'); // 显示错误消息
+            }
+          },
+          error: function(xhr, status, error) {
+            alert('发布失败: ' + error); // 显示错误消息
+            // 恢复原始的 dataResource 值
+            if (selectedRadio.length > 0) {
+              selectedRadio.val(originalDataResourceValue);
+            }
+          }
+        });
+
+      });
+
+
+    });
+    // 从mission参数预填信息
+    // $(document).ready(function() {
+    //   let mission = [[${mission}]]; // 使用 Thymeleaf 获取 mission 对象
+    //   if (mission) {
+    //     prefillFromMission(mission);
+    //   }
+    //   function prefillFromMission(mission) {
+    //     if (mission) {
+    //       $('#textList').val(mission.keywords);
+    //       $('#hiddenKeywords').val(mission.keywords);
+    //       $('#textarea-input').val(mission.description);
+    //
+    //       // 预填平台选择
+    //       if (mission.deviceType === 2) {
+    //         $('#pcRadio').prop('checked', true);
+    //       } else if (mission.deviceType === 1) {
+    //         $('#mobileRadio').prop('checked', true);
+    //       }
+    //
+    //       // 预填任务类型
+    //       if (mission.cycleTime === 1) {
+    //         $('#oneTime').prop('checked', true);
+    //         $('#cycleSelect').hide();
+    //         $('#freSelect').hide();
+    //       } else {
+    //         $('#cycleTime').prop('checked', true);
+    //         $('#cycleSelect').show();
+    //         $('#freSelect').show();
+    //         // 预填任务周期
+    //         $('#cycle').val(mission.cycleTime);
+    //
+    //         // 预填采集频率
+    //         $('#selectFre').val(mission.cycleFre);
+    //       }
+    //
+    //
+    //
+    //       // 预填相似度预警值
+    //       if (['70', '80', '90'].includes(mission.warningValue)) {
+    //         $(`#warningValueSelect`).val(mission.warningValue);
+    //       } else {
+    //         $(`#warningValueSelect`).val('0');
+    //         $(`#customWarningValue`).show(); // 显示自定义输入框
+    //         $(`#customWarningValue  input`).val(mission.warningValue); // 填充自定义输入框的值
+    //       }
+    //       //$(`#customWarningValue`).show();
+    //       //$('select[name="warningValue"]').val(mission.warningValue);
+    //
+    //       // 预填关注信息类型
+    //       var collectTypes = mission.collectType.split(',');
+    //       collectTypes.forEach(function(value) {
+    //         $(`input[name="collectType"][value="${value}"]`).prop('checked', true);
+    //       });
+    //
+    //       // 解析采集源及其对应的timeRange
+    //       var siteParts = mission.site.split(',');
+    //       var timeRanges = {};
+    //       siteParts.forEach(function(part) {
+    //         var [source, timeRange] = part.split('#');
+    //         timeRanges[source] = timeRange;
+    //       });
+    //
+    //       // 预填采集源信息
+    //       const dataResourcesContainer = $('#data-resources');
+    //       dataResourcesContainer.find('input[type="checkbox"]').each(function() {
+    //         const sourceName = $(this).val().split('#')[0];
+    //         if (mission.site.includes(sourceName)) {
+    //           $(this).prop('checked', true);
+    //           const paramDivId = `param-${this.id}`;
+    //           const index = paramDivId.match(/\d+$/)[0]; // 从 paramDivId 中提取索引
+    //           const customInputId = `customInput${index}`; // 生成 customInputId
+    //           const siteTimeRange = timeRanges[sourceName];
+    //           if (['1', '2', '3'].includes(siteTimeRange)) {
+    //             $(`#${paramDivId} select`).val(siteTimeRange);
+    //           } else {
+    //             $(`#${paramDivId} select`).val('0');
+    //             $(`#${paramDivId} #${customInputId}`).show(); // 显示自定义输入框
+    //             $(`#${paramDivId} #${customInputId} input`).val(siteTimeRange); // 填充自定义输入框的值
+    //           }
+    //           $(`#${paramDivId}`).show();
+    //         }
+    //       });
+    //
+    //     }
+    //   }
+    // });
+  })(jQuery);
+</script>
+
+</body>
+</html>
+
+

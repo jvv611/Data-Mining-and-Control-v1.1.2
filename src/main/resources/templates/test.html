@@ -1,0 +1,699 @@
+<!doctype html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang=""> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang=""> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang=""> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang=""> <!--<![endif]-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>主页</title>
+    <meta name="description" content="主页">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <link rel="stylesheet" th:href="@{/lib/normalize.min.css}" href="../static/lib/normalize.min.css">
+    <link rel="stylesheet" th:href="@{/lib/bootstrap.min.css}" href="../static/lib/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome.min.css}" href="../static/lib/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/lib/themify-icons.css}" href="../static/lib/themify-icons.css">
+    <link rel="stylesheet" th:href="@{/lib/pe-icon-7-stroke.min.css}" href="../static/lib/pe-icon-7-stroke.min.css">
+    <link rel="stylesheet" th:href="@{/lib/flag-icon.min.css}" href="../static/lib/flag-icon.min.css">
+    <link rel="stylesheet" th:href="@{/assets/css/cs-skin-elastic.css}" href="../static/assets/css/cs-skin-elastic.css">
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}" href="../static/assets/css/style.css">
+    <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/html5shiv/3.7.3/html5shiv.min.js"></script> -->
+<!--    <link href="https://cdn.jsdelivr.net/npm/chartist@0.11.0/dist/chartist.min.css" rel="stylesheet">-->
+<!--    <link href="https://cdn.jsdelivr.net/npm/jqvmap@1.5.1/dist/jqvmap.min.css" rel="stylesheet">-->
+
+<!--    <link href="https://cdn.jsdelivr.net/npm/weathericons@2.1.0/css/weather-icons.css" rel="stylesheet" />-->
+<!--    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@3.9.0/dist/fullcalendar.min.css" rel="stylesheet" />-->
+
+    <style>
+        #weatherWidget .currentDesc {
+            color: #ffffff!important;
+        }
+        .traffic-chart {
+            min-height: 335px;
+        }
+        #flotPie1  {
+            height: 150px;
+        }
+        #flotPie1 td {
+            padding:3px;
+        }
+        #flotPie1 table {
+            top: 20px!important;
+            right: -10px!important;
+        }
+        .chart-container {
+            display: table;
+            min-width: 270px ;
+            text-align: left;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        #flotLine5  {
+            height: 105px;
+        }
+
+        #flotBarChart {
+            height: 150px;
+        }
+        #cellPaiChart{
+            height: 160px;
+        }
+
+    </style>
+</head>
+
+<body>
+<!-- Left Panel -->
+<aside id="left-panel" class="left-panel">
+    <nav class="navbar navbar-expand-sm navbar-default">
+
+        <div id="main-menu" class="main-menu collapse navbar-collapse">
+            <ul class="nav navbar-nav">
+                <li>
+                    <a th:href="@{/home}"  href="#"><i class="menu-icon fa fa-laptop"></i>主页 </a>
+                </li>
+<!--                <li class="menu-title">menu</li>&lt;!&ndash; /.menu-title &ndash;&gt;-->
+                <li class="menu-item-has-children dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-cogs"></i>任务中心</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="fa fa-puzzle-piece"></i><a th:href="@{/Create}" href="missionCreate.html">任务发布</a></li>
+                        <li><i class="fa fa-bars"></i><a th:href="@{/manageMission}" href="missionManage.html">任务管理</a></li>
+                        <li><i class="fa fa-paste"></i><a th:href="@{/manageTemplate}" href="templateManage.html">任务模板管理</a></li>
+                        <li><i class="fa fa-bars"></i><a th:href="@{/whitelist}" href="missionManage.html">白名单</a></li>
+                    </ul>
+                </li>
+                <li class="menu-item-has-children dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-list-alt"></i>告警信息管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="fa fa-paste"></i><a th:href="@{/warningDetails}" href="templateManage.html">告警信息查看</a></li>
+                        <li><i class="fa fa-bars"></i><a th:href="@{/whitelist}" href="missionManage.html">告警规则设置</a></li>
+                    </ul>
+                </li>
+                <li class="menu-item-has-children dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-sitemap"></i>设备管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="fa fa-hdd-o"></i><a th:href="@{/deviceList}" href="deviceManage.html">设备列表</a><li>
+                    </ul>
+                <li>
+                <li class="menu-item-has-children dropdown" th:if="${currentUser != null && currentUser.userType == 'ADMIN'}">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-glass"></i>系统管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="menu-icon fa fa-sign-in"></i><a th:href="@{/authorityManage}" href="page-login.html">权限管理</a></li>
+                        <li><i class="menu-icon fa fa-sign-in"></i><a href="page-register.html">日志管理</a></li>
+                        <li><i class="menu-icon fa fa-user"></i><a th:href="@{/userManage}">用户管理 </a></li>
+                    </ul>
+                </li>
+                <li th:if="${currentUser != null && currentUser.userType == 'AUDITOR'}">
+                    <a th:href="@{/auditor/view-requests}"><i class="menu-icon fa fa-user"></i>授权信息 </a>
+                </li>
+
+
+
+            </ul>
+        </div><!-- /.navbar-collapse -->
+    </nav>
+</aside><!-- /#left-panel -->
+
+<!-- Left Panel -->
+
+<!-- Right Panel -->
+<style>
+    .user-area a:hover {
+        background: linear-gradient(40deg, #50e3c2, #4a90e2);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        transform: translateY(-2px);
+    }
+</style>
+<div id="right-panel" class="right-panel">
+    <header id="header" class="header">
+        <div class="top-left">
+            <div class="navbar-header">
+                <a class="navbar-brand"><img th:src="@{/images/logo.png}" src="../static/images/logo.png" alt="Logo"></a>
+                <a id="menuToggle" class="menutoggle"><i class="fa fa-bars"></i></a>
+            </div>
+        </div>
+        <div class="top-right">
+            <div class="header-menu">
+                <div class="user-area dropdown float-right" style="margin-right: 50px;">
+                    <a th:href="@{/index}" style="text-decoration: none; color: #fff; padding: 8px 15px; border-radius: 5px; background: linear-gradient(45deg, #4a90e2, #50e3c2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); transition: all 0.3s;">
+                        驾驶舱展示
+                    </a>
+                </div>
+                <div class="user-area dropdown float-right">
+                    <a href="#" class="dropdown-toggle active" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <img class="user-avatar rounded-circle" th:src="@{/images/admin1.jpg}" src="../static/images/admin1.jpg" alt="User Avatar">
+                    </a>
+                    <div class="user-menu dropdown-menu">
+                        <a class="nav-link" th:if="${currentUser != null && currentUser.userType == '管理员'}" th:href="@{/userManage}"><i class="fa fa-user"></i>用户管理</a>
+                        <a class="nav-link" th:href="@{/updatePassword}"><i class="fa fa-cog"></i>修改密码</a>
+                        <a class="nav-link" th:href="@{/logout}" href="#"><i class="fa fa-power-off"></i>注销</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Header-->
+    <!-- /#header -->
+    <!-- Content -->
+    <div class="content">
+        <!-- Animated -->
+        <div class="animated fadeIn">
+            <!-- Widgets  -->
+            <div class="row">
+                <div class="col-lg-3 col-md-6">
+                    <div class="card text-white bg-flat-color-2">
+                        <div class="card-body">
+                            <div class="stat-widget-four">
+                                <div class="stat-icon dib">
+                                    <i class="ti-pulse text-muted"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="text-left dib">
+                                        <div class="stat-heading">PC设备1</div>
+                                        <div class="stat-text">内存使用率: 50%</div>
+                                        <div class="stat-text">网络: 1mb/s</div>
+                                        <div class="stat-text">状态: 空闲</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card text-white bg-flat-color-3">
+                        <div class="card-body">
+                            <div class="stat-widget-four">
+                                <div class="stat-icon dib">
+                                    <i class="ti-stats-up text-muted"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="text-left dib">
+                                        <div class="stat-heading">PC设备1</div>
+                                        <div class="stat-text">内存使用率: 50%</div>
+                                        <div class="stat-text">网络: 1mb/s</div>
+                                        <div class="stat-text">状态: 空闲</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card text-white bg-flat-color-6">
+                        <div class="card-body">
+                            <div class="stat-widget-four">
+                                <div class="stat-icon dib">
+                                    <i class="ti-user text-muted"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="text-left dib">
+                                        <div class="stat-heading">研判服务器</div>
+                                        <div class="stat-text">内存使用率: 50%</div>
+                                        <div class="stat-text">网络: 1mb/s</div>
+                                        <div class="stat-text">状态: 研判中</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card text-white bg-flat-color-1">
+                        <div class="card-body">
+                            <div class="stat-widget-four">
+                                <div class="stat-icon dib">
+                                    <i class="ti-server text-muted"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="text-left dib">
+                                        <div class="stat-heading">系统服务器</div>
+                                        <div class="stat-text">内存使用率: 50%</div>
+                                        <div class="stat-text">网络: 1mb/s</div>
+                                        <div class="stat-text">状态: 正常</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 mb-4">
+                    <div class="card-group">
+                        <div class="card col-md-6 no-padding ">
+                            <div class="card-body">
+                                <div class="h1 text-muted text-right mb-4">
+                                    <i class="fa fa-users"></i>
+                                </div>
+
+                                <div class="h4 mb-0">
+<!--                                    <span class="count">移动设备1</span>-->
+                                    移动设备1
+                                </div>
+
+                                <small class="text-muted text-uppercase font-weight-bold">Visitors</small>
+                                <div class="progress progress-xs mt-3 mb-0 bg-flat-color-1" style="width: 40%; height: 5px;"></div>
+                            </div>
+                        </div>
+                        <div class="card col-md-6 no-padding ">
+                            <div class="card-body">
+                                <div class="h1 text-muted text-right mb-4">
+                                    <i class="fa fa-user-plus"></i>
+                                </div>
+                                <div class="h4 mb-0">
+<!--                                    <span class="count">移动设备2</span>-->
+                                    移动设备2
+                                </div>
+                                <small class="text-muted text-uppercase font-weight-bold">New Clients</small>
+                                <div class="progress progress-xs mt-3 mb-0 bg-flat-color-2" style="width: 40%; height: 5px;"></div>
+                            </div>
+                        </div>
+                        <div class="card col-md-6 no-padding ">
+                            <div class="card-body">
+                                <div class="h1 text-muted text-right mb-4">
+                                    <i class="fa fa-cart-plus"></i>
+                                </div>
+                                <div class="h4 mb-0">
+<!--                                    <span class="count">移动设备3</span>-->
+                                    移动设备3
+                                </div>
+                                <small class="text-muted text-uppercase font-weight-bold">Products sold</small>
+                                <div class="progress progress-xs mt-3 mb-0 bg-flat-color-3" style="width: 40%; height: 5px;"></div>
+                            </div>
+                        </div>
+                        <div class="card col-md-6 no-padding ">
+                            <div class="card-body">
+                                <div class="h1 text-muted text-right mb-4">
+                                    <i class="fa fa-pie-chart"></i>
+                                </div>
+                                <div class="h4 mb-0">
+<!--                                    <span class="count">移动设备4</span>%-->
+                                    移动设备4
+                                </div>
+                                <small class="text-muted text-uppercase font-weight-bold">Returning Visitors</small>
+                                <div class="progress progress-xs mt-3 mb-0 bg-flat-color-4" style="width: 40%; height: 5px;"></div>
+                            </div>
+                        </div>
+                        <div class="card col-md-6 no-padding ">
+                            <div class="card-body">
+                                <div class="h1 text-muted text-right mb-4">
+                                    <i class="fa fa-clock-o"></i>
+                                </div>
+                                <div class="h4 mb-0">移动设备5</div>
+                                <small class="text-muted text-uppercase font-weight-bold">Avg. Time</small>
+                                <div class="progress progress-xs mt-3 mb-0 bg-flat-color-5" style="width: 40%; height: 5px;"></div>
+                            </div>
+                        </div>
+                        <div class="card col-md-6 no-padding ">
+                            <div class="card-body">
+                                <div class="h1 text-muted text-right mb-4">
+                                    <i class="fa fa-comments-o"></i>
+                                </div>
+<!--                                <div class="h4 mb-0">-->
+<!--                                    <span class="count">虚拟机2</span>-->
+<!--                                </div>-->
+                                <div class="h4 mb-0">移动设备6</div>
+                                <small class="text-muted text-uppercase font-weight-bold">COMMENTS</small>
+                                <div class="progress progress-xs mt-3 mb-0 bg-flat-color-1" style="width: 40%; height: 5px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /Widgets -->
+            <!--  Traffic  -->
+<!--            <div class="orders">-->
+<!--                <div class="row">-->
+<!--                    <div class="col-xl-8">-->
+<!--                        <div class="card" style="height: 370px">-->
+<!--                            <div class="card-body">-->
+<!--                                &lt;!&ndash;<h4 class="card-title box-title">设备采集量</h4>&ndash;&gt;-->
+<!--                                <h4 class="mb-3">预警数量变化 </h4>-->
+<!--                                <canvas id="lineChart1"></canvas>-->
+<!--                            </div>-->
+<!--                        </div> &lt;!&ndash; /.card &ndash;&gt;-->
+<!--                    </div>  &lt;!&ndash; /.col-lg-8 &ndash;&gt;-->
+<!--                    <div class="col-xl-4">-->
+
+<!--                            <div class="card" style="height: 370px">-->
+<!--                                <div class="card-body">-->
+<!--                                    <h4 class="mb-3">预警源统计 </h4>-->
+<!--                                    <canvas id="pieChart"></canvas>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+
+<!--                    </div>-->
+
+<!--                </div>-->
+<!--            </div>-->
+
+            <!--  /Traffic -->
+            <div class="clearfix"></div>
+
+
+            <!-- /To Do and Live Chat -->
+            <!-- Calender Chart Weather  -->
+            <div class="row">
+                <div class="col-lg-6"  style="padding-left: 5px;padding-right: 5px;height: 350px">
+                    <div class="card">
+                        <div class="card-body">
+                            <!--<h4 class="card-title box-title">设备采集量</h4>-->
+                            <h4 class="mb-3">设备采集量 </h4>
+                            <canvas id="lineChart"></canvas>
+                        </div> <!-- /.card-body -->
+                    </div><!-- /.card -->
+                </div>
+                <div class="col-lg-6"  style="padding-left: 5px;padding-right: 5px;height: 350px">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="mb-3">任务进度 </h4>
+                            <canvas id="singelBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+<!--                <div class="col-lg-4"  style="padding-left: 5px;padding-right: 5px;height: 350px">-->
+<!--                    <div class="card">-->
+<!--                        <div class="card-body">-->
+<!--                            <h4 class="mb-3">预警数量变化 </h4>-->
+<!--                            <canvas id="warningChart"></canvas>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                </div>-->
+
+            </div>
+            <!-- /Calender Chart Weather -->
+        </div>
+    </div>
+    <!-- /.content -->
+    <div class="clearfix"></div>
+    <!-- Footer -->
+
+    <!-- /.site-footer -->
+</div>
+<!-- /#right-panel -->
+
+<!-- Scripts -->
+<script th:src="@{/jquery/jquery.min.js}" src="../static/jquery/jquery.min.js"></script>
+<script th:src="@{/js/popper.min.js}" src="../static/js/popper.min.js"></script>
+<script th:src="@{/js/bootstrap.min.js}" src="../static/js/bootstrap.min.js"></script>
+<script th:src="@{/js/jquery.matchHeight.min.js}" src="../static/js/jquery.matchHeight.min.js"></script>
+<script th:src="@{/assets/js/main.js}" src="../static/assets/js/main.js"></script>
+
+<!--  Chart js -->
+<!--<script src="https://cdn.jsdelivr.net/npm/chart.js@2.7.3/dist/Chart.bundle.min.js"></script>-->
+<script th:src="@{/assets/js/init/chartjs-init.js}" src="../static/assets/js/init/chartjs-init.js"></script>
+<!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+<script th:src="@{/js/chart.js}" src="../static/js/chart.js"></script>
+<!--Chartist Chart-->
+<!--<script src="https://cdn.jsdelivr.net/npm/chartist@0.11.0/dist/chartist.min.js"></script>-->
+<!--<script src="https://cdn.jsdelivr.net/npm/chartist-plugin-legend@0.6.2/chartist-plugin-legend.min.js"></script>-->
+
+<!--<script src="https://cdn.jsdelivr.net/npm/jquery.flot@0.8.3/jquery.flot.min.js"></script>-->
+<!--<script src="https://cdn.jsdelivr.net/npm/flot-pie@1.0.0/src/jquery.flot.pie.min.js"></script>-->
+<!--<script src="https://cdn.jsdelivr.net/npm/flot-spline@0.0.1/js/jquery.flot.spline.min.js"></script>-->
+
+<!--<script src="https://cdn.jsdelivr.net/npm/simpleweather@3.1.0/jquery.simpleWeather.min.js"></script>-->
+<script th:src="@{/assets/js/init/weather-init.js}" src="../static/assets/js/init/weather-init.js"></script>
+
+<script th:src="@{/js/moment.min.js}" src="../static/js/moment.min.js"></script>
+<!--<script src="https://cdn.jsdelivr.net/npm/fullcalendar@3.9.0/dist/fullcalendar.min.js"></script>-->
+<script th:src="@{/assets/js/init/fullcalendar-init.js}" src="../static/assets/js/init/fullcalendar-init.js"></script>
+
+<!--Local Stuff-->
+<script>
+    jQuery(document).ready(function($) {
+        "use strict";
+        function updateDashboard(data) {
+            $('#mission-total').text(data.missionTotal || '0');
+            $('#collection-total').text(data.collectionTotal || '0');
+            $('#warning-total').text(data.warningTotal || '0');
+        }
+
+        // var eventSource = new EventSource('/stream1'); // 替换为您的SSE端点
+        //
+        // eventSource.onmessage = function(event) {
+        //     try {
+        //         var data = JSON.parse(event.data);
+        //         updateDashboard(data); // 使用接收到的数据更新驾驶舱数据
+        //     } catch (error) {
+        //         console.error('Error parsing data:', error);
+        //     }
+        // };
+        //
+        // eventSource.onerror = function(event) {
+        //     console.error('EventSource error:', event);
+        //     // 处理错误，例如尝试重新连接
+        // };
+
+        // //line chart
+        // var ctx = document.getElementById( "lineChart1" );
+        //
+        // var myChart = new Chart( ctx, {
+        //     type: 'line',
+        //     data: {
+        //         labels: [ "时间", "时间", "时间", "时间", "时间", "时间", "时间" ],
+        //         datasets: [
+        //             {
+        //                 label: "PC设备",
+        //                 borderColor: "rgba(0,0,0,.09)",
+        //                 borderWidth: "1",
+        //                 backgroundColor: "rgba(0,0,0,.07)",
+        //                 data: [ 20, 47, 35, 43, 65, 45, 35 ]
+        //             },
+        //             {
+        //                 label: "移动设备",
+        //                 borderColor: "rgba(0, 194, 146, 0.9)",
+        //                 borderWidth: "1",
+        //                 backgroundColor: "rgba(0, 194, 146, 0.5)",
+        //                 pointHighlightStroke: "rgba(26,179,148,1)",
+        //                 data: [ 16, 32, 18, 27, 42, 33, 44 ]
+        //             }
+        //         ]
+        //     },
+        //     options: {
+        //         responsive: true,//是否随容器大小变化
+        //
+        //         tooltips: {
+        //             mode: 'index',
+        //             intersect: false
+        //         },
+        //         hover: {
+        //             mode: 'nearest',
+        //             intersect: true
+        //         },
+        //         legend: {
+        //             maxHeight: 400,
+        //             maxWidth: 800
+        //         }
+        //     }
+        // } );
+        // //pie chart
+        // var ctx = document.getElementById( "pieChart" );
+        // ctx.height = 300;
+        // var myChart = new Chart( ctx, {
+        //     type: 'pie',
+        //     data: {
+        //         datasets: [ {
+        //             data: [ 45, 25, 20, 10 ],
+        //             backgroundColor: [
+        //                 "rgba(0, 194, 146,0.9)",
+        //                 "rgba(0, 194, 146,0.7)",
+        //                 "rgba(0, 194, 146,0.5)",
+        //                 "rgba(0,0,0,0.07)"
+        //             ],
+        //             hoverBackgroundColor: [
+        //                 "rgba(0, 194, 146,0.9)",
+        //                 "rgba(0, 194, 146,0.7)",
+        //                 "rgba(0, 194, 146,0.5)",
+        //                 "rgba(0,0,0,0.07)"
+        //             ]
+        //
+        //         } ],
+        //         labels: [
+        //             "百度",
+        //             "微博",
+        //             "搜狐"
+        //         ]
+        //     },
+        //     options: {
+        //         responsive: true
+        //
+        //     }
+        // } );
+
+        //line chart
+        var ctx = document.getElementById( "lineChart" );
+        ctx.height = 150;
+        var myChart = new Chart( ctx, {
+            type: 'line',
+            data: {
+                labels: [ "时间", "时间", "时间", "时间", "时间", "时间", "时间" ],
+                datasets: [
+                    {
+                        label: "PC设备",
+                        borderColor: "rgba(0,0,0,.09)",
+                        borderWidth: "1",
+                        backgroundColor: "rgba(0,0,0,.07)",
+                        data: [ 20, 47, 35, 43, 65, 45, 35 ]
+                    },
+                    {
+                        label: "移动设备",
+                        borderColor: "rgba(0, 194, 146, 0.9)",
+                        borderWidth: "1",
+                        backgroundColor: "rgba(0, 194, 146, 0.5)",
+                        pointHighlightStroke: "rgba(26,179,148,1)",
+                        data: [ 16, 32, 18, 27, 42, 33, 44 ]
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                tooltips: {
+                    mode: 'index',
+                    intersect: false
+                },
+                hover: {
+                    mode: 'nearest',
+                    intersect: true
+                }
+
+            }
+        } );
+
+        //bar chart
+        var ctx = document.getElementById( "barChart" );
+        //    ctx.height = 200;
+        var myChart = new Chart( ctx, {
+            type: 'bar',
+            data: {
+                labels: [ "1-5日", "5-10日", "10-15日", "15-20日", "20-25日", "25-月末" ],
+                datasets: [
+                    {
+                        label: "已完成",
+                        data: [ 5, 9, 8, 8, 5, 5 ],
+                        borderColor: "rgba(0, 194, 146, 0.9)",
+                        borderWidth: "0",
+                        backgroundColor: "rgba(0, 194, 146, 0.5)"
+                    },
+                    {
+                        label: "执行中",
+                        data: [ 2, 4, 4, 1, 6, 2 ],
+                        borderColor: "rgba(0,0,0,0.09)",
+                        borderWidth: "0",
+                        backgroundColor: "rgba(0,0,0,0.07)"
+                    }
+                ]
+            },
+            options: {
+                scales: {
+                    yAxes: [ {
+                        ticks: {
+                            beginAtZero: true
+                        }
+                    } ]
+                }
+            }
+        } );
+
+        // single bar chart
+        var ctx = document.getElementById( "singelBarChart" );
+        ctx.height = 150;
+        var myChart = new Chart( ctx, {
+            type: 'bar',
+            data: {
+                labels: [ "任务1", "任务2", "任务3", "任务4", "任务5", "任务6", "任务7" ],
+                datasets: [
+                    {
+                        label: "任务进度",
+                        data: [ 55, 50, 75, 80, 56, 55, 60 ],
+                        borderColor: "rgba(0, 194, 146, 0.9)",
+                        borderWidth: "0",
+                        backgroundColor: "rgba(0, 194, 146, 0.5)"
+                    }
+                ]
+            },
+            options: {
+                scales: {
+                    yAxes: [ {
+                        ticks: {
+                            beginAtZero: true
+                        }
+                    } ]
+                }
+            }
+        } );
+
+        // //warning chart
+        // var ctx = document.getElementById( "warningChart" );
+        // var myChart = new Chart( ctx, {
+        //     type: 'bar',
+        //
+        //     data: {
+        //         labels: [
+        //             "任务1",
+        //             "任务2",
+        //             "任务3",
+        //             "任务4",
+        //             "任务5"
+        //         ],
+        //         datasets: [{
+        //             axis: 'y',
+        //             label: '预警数',
+        //             data: [65, 59, 80, 81, 56],
+        //             fill: false,
+        //             backgroundColor: "rgba(255, 99, 132, 0.2)",
+        //             borderColor: "rgb(255, 99, 132)",
+        //             borderWidth: 1
+        //         }]
+        //
+        //     },
+        //     options: {
+        //         indexAxis: 'y',
+        //     },
+        // }
+        // );
+
+        //doughut chart
+        var ctx = document.getElementById( "doughutChart" );
+        ctx.height = 150;
+        var myChart = new Chart( ctx, {
+            type: 'doughnut',
+            data: {
+                datasets: [ {
+                    data: [ 35, 40, 20, 5 ],
+                    backgroundColor: [
+                        "rgba(0, 194, 146,0.9)",
+                        "rgba(0, 194, 146,0.7)",
+                        "rgba(0, 194, 146,0.5)",
+                        "rgba(0,0,0,0.07)"
+                    ],
+                    hoverBackgroundColor: [
+                        "rgba(0, 194, 146,0.9)",
+                        "rgba(0, 194, 146,0.7)",
+                        "rgba(0, 194, 146,0.5)",
+                        "rgba(0,0,0,0.07)"
+                    ]
+
+                } ],
+                labels: [
+                    "green",
+                    "green",
+                    "green",
+                    "green"
+                ]
+            },
+            options: {
+                responsive: true
+            }
+        } );
+
+
+
+    });
+
+</script>
+</body>
+</html>

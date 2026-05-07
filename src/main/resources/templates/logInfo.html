@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>系统日志</title>
+    <meta name="description" content="系统日志">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/lib/normalize.min.css}" href="../static/lib/normalize.min.css">
+    <link rel="stylesheet" th:href="@{/lib/bootstrap.min.css}" href="../static/lib/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/lib/font-awesome.min.css}" href="../static/lib/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/lib/themify-icons.css}" href="../static/lib/themify-icons.css">
+    <link rel="stylesheet" th:href="@{/lib/pe-icon-7-stroke.min.css}" href="../static/lib/pe-icon-7-stroke.min.css">
+    <link rel="stylesheet" th:href="@{/lib/flag-icon.min.css}" href="../static/lib/flag-icon.min.css">
+    <link rel="stylesheet" th:href="@{/assets/css/cs-skin-elastic.css}" href="../static/assets/css/cs-skin-elastic.css">
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}" href="../static/assets/css/style.css">
+    <!--    <link th:href="@{'https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800'}" href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'>-->
+    <style>
+        .user-area a:hover {
+            background: linear-gradient(40deg, #50e3c2, #4a90e2);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+<!-- Left Panel -->
+
+<aside id="left-panel" class="left-panel">
+    <nav class="navbar navbar-expand-sm navbar-default">
+
+        <div id="main-menu" class="main-menu collapse navbar-collapse">
+            <ul class="nav navbar-nav">
+                <li>
+                    <a th:href="@{/home}"  href="#"><i class="menu-icon fa fa-laptop"></i>主页 </a>
+                </li>
+                <li class="menu-item-has-children dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-dashboard"></i>任务管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li th:if="${currentUser != null && currentUser.userType == 'USER'}">
+                            <i class="fa fa-puzzle-piece"></i><a th:href="@{/Create}" href="missionCreate.html">任务发布</a>
+                        </li>
+                        <li><i class="fa fa-bars"></i><a th:href="@{/manageMission}" href="missionManage.html">任务列表</a></li>
+                        <li><i class="fa fa-paste"></i><a th:href="@{/manageTemplate}" href="templateManage.html">任务模板管理</a></li>
+                        <li th:if="${currentUser != null && currentUser.whiteListPer == 1}">
+                            <i class="fa fa-filter"></i><a th:href="@{/whitelist}" href="missionManage.html">白名单</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="menu-item-has-children dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-bell"></i>告警信息管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="fa fa-exclamation-circle"></i><a th:href="@{/warningDetails}" href="templateManage.html">告警信息查看</a></li>
+                        <li><i class="fa fa-envelope-o"></i><a th:href="@{/warningNotice}" href="missionManage.html">告警通知设置</a></li>
+                    </ul>
+                </li>
+                <li class="menu-item-has-children dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-sitemap"></i>设备管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="fa fa-hdd-o"></i><a th:href="@{/deviceList}" href="deviceManage.html">设备列表</a><li>
+                    </ul>
+                <li>
+                <li class="menu-item-has-children dropdown" th:if="${currentUser != null && currentUser.userType == 'ADMIN'}">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-gear"></i>系统管理</a>
+                    <ul class="sub-menu children dropdown-menu">
+                        <li><i class="menu-icon fa fa fa-lock"></i><a th:href="@{/authorityManage}" href="page-login.html">权限管理</a></li>
+                        <li><i class="menu-icon fa fa fa-file-text-o"></i><a th:href="@{/logManage}" href="page-register.html">日志查看</a></li>
+                        <li><i class="menu-icon fa fa-user"></i><a th:href="@{/userManage}">用户管理 </a></li>
+                    </ul>
+                </li>
+                <li th:if="${currentUser != null && currentUser.userType == 'AUDITOR'}">
+                    <a th:href="@{/auditor/view-requests}"><i class="menu-icon fa fa-check-square"></i>授权审核 </a>
+                </li>
+
+
+
+            </ul>
+        </div><!-- /.navbar-collapse -->
+    </nav>
+</aside><!-- /#left-panel -->
+
+<!-- Left Panel -->
+
+<!-- Right Panel -->
+
+<div id="right-panel" class="right-panel">
+    <header id="header" class="header">
+        <div class="top-left">
+            <div class="navbar-header">
+                <a class="navbar-brand"><img th:src="@{/images/logo.png}" src="../static/images/logo.png" alt="Logo"></a>
+                <a id="menuToggle" class="menutoggle"><i class="fa fa-bars"></i></a>
+            </div>
+        </div>
+        <div class="top-right">
+            <div class="header-menu">
+                <!--        <div class="user-area dropdown float-right" style="margin-right: 50px;">-->
+                <!--          <a th:href="@{/index}" style="text-decoration: none; color: #fff; padding: 8px 15px; border-radius: 5px; background: linear-gradient(45deg, #4a90e2, #50e3c2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); transition: all 0.3s;">-->
+                <!--            驾驶舱展示-->
+                <!--          </a>-->
+                <!--        </div>-->
+                <div class="header-left">
+
+                    <div class="dropdown for-notification">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" id="notification" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                            <i class="fa fa-bell"></i>
+                            <span class="count bg-danger">3</span>
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="notification" x-placement="bottom-start" style="position: absolute; transform: translate3d(-40px, 56px, 0px); top: 0px; left: 0px; will-change: transform;">
+                            <p class="red">待处理告警信息</p>
+                            <a class="dropdown-item media" href="#">
+                                <i class="fa fa-warning"></i>
+                                <p>重庆马拉松</p>
+                            </a>
+                            <a class="dropdown-item media" href="#">
+                                <i class="fa fa-warning"></i>
+                                <p>重庆马拉松</p>
+                            </a>
+                            <a class="dropdown-item media" href="#">
+                                <i class="fa fa-warning"></i>
+                                <p>重庆马拉松</p>
+                            </a>
+                            <a class="dropdown-item media" href="#">
+                                <i class="fa fa-ellipsis-h"></i>
+                                <p>查看更多</p>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="user-area dropdown float-right">
+                    <a href="#" class="dropdown-toggle active" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <img class="user-avatar rounded-circle" th:src="@{/images/admin1.jpg}" src="../static/images/admin1.jpg" alt="User Avatar">
+                    </a>
+                    <div class="user-menu dropdown-menu">
+                        <!--            <a class="nav-link" th:if="${currentUser != null && currentUser.userType == '管理员'}" th:href="@{/userManage}"><i class="fa fa-user"></i>用户管理</a>-->
+                        <a class="nav-link" th:href="@{/updatePassword}"><i class="fa fa-cog"></i>修改密码</a>
+                        <a class="nav-link" th:href="@{/logout}" href="#"><i class="fa fa-power-off"></i>注销</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Header-->
+
+
+    <div class="content">
+        <div class="animated fadeIn">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <strong class="card-title" v-if="headerText">用户行为日志</strong>
+
+                        <div class="col-12 col-md-3 pull-right">
+                            <select name="selectSm" id="selectSm" class="form-control-sm form-control">
+                                <option value="0">当日</option>
+                                <option value="1">最近三天</option>
+                                <option value="2">最近七天</option>
+
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!--            <h4 class="card-title box-title">用户行为日志</h4>-->
+                        <div class="card-content">
+                            <div class="todo-list">
+                                <div class="tdl-holder">
+                                    <div class="tdl-content">
+                                        <ul>
+                                            <li>
+                                                <label>
+                                                    <!--                          <i class="fa fa-user"></i>-->
+                                                    <div>
+                                                        <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>
+                                                        <p style="font-size:14px;"><span style="color:#c2ccd2;">张三</span><span style="color:#15d6ba;"> 下发任务&nbsp; 检索词：</span><span style="color:#dca73f;">哼哼哈兮</span><span style="color:#3ec25c;">&nbsp; 检索源：百度</span></p>
+                                                    </div>
+                                                </label>
+                                            </li>
+                                            <li>
+                                                <label>
+                                                    <!--                          <i class="fa fa-user"></i>-->
+                                                    <div>
+                                                        <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>
+                                                        <p style="font-size:14px;"><span style="color:#c2ccd2;">管理员修改</span><span style="color:#c2ccd2;">张三</span><span style="color:#15d6ba;"> 白名单权限为</span><span style="color:#dca73f;">允许查看</span><span style="color:#3ec25c;">&nbsp; 待审核</span></p>
+                                                    </div>
+                                                </label>
+                                            </li>
+                                            <li>
+                                                <label>
+                                                    <!--                          <i class="fa fa-user"></i>-->
+                                                    <div>
+                                                        <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>
+                                                        <p style="font-size:14px;"><span style="color:#c2ccd2;">管理员修改</span><span style="color:#c2ccd2;">张三</span><span style="color:#15d6ba;"> 任务模版权限为</span><span style="color:#dca73f;">允许查看所有模版</span><span style="color:#3ec25c;">&nbsp; 已通过&nbsp;&nbsp;审计员：李四</span></p>
+                                                    </div>
+                                                </label>
+                                            </li>
+                                            <li>
+                                                <label>
+                                                    <!--                          <i class="fa fa-user"></i>-->
+                                                    <div>
+                                                        <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>
+                                                        <p style="font-size:14px;"><span style="color:#c2ccd2;">张三</span><span style="color:#15d6ba;"> 下发任务&nbsp; 检索词：</span><span style="color:#dca73f;">哼哼哈兮</span><span style="color:#3ec25c;">&nbsp; 检索源：百度</span></p>
+                                                    </div>
+                                                </label>
+                                            </li>
+
+                                            <li>
+                                                <label>
+                                                    <!--                          <i class="fa fa-user"></i>-->
+                                                    <div>
+                                                        <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>
+                                                        <p style="font-size:14px;"><span style="color:#c2ccd2;">管理员修改</span><span style="color:#c2ccd2;">张三</span><span style="color:#15d6ba;"> 告警信息权限为</span><span style="color:#dca73f;">允许查看所有告警信息</span><span style="color:#3ec25c;">&nbsp; 待审核</span></p>
+                                                    </div>
+                                                </label>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div> <!-- /.card-body -->
+                </div><!-- /.card -->
+            </div>
+
+        </div>
+
+    </div>
+    <div class="clearfix"></div>
+
+</div>
+
+<!-- Scripts -->
+<script th:src="@{/jquery/jquery.min.js}" src="../static/jquery/jquery.min.js"></script>
+<script th:src="@{/js/popper.min.js}" src="../static/js/popper.min.js"></script>
+<script th:src="@{/js/bootstrap.min.js}" src="../static/js/bootstrap.min.js"></script>
+<script th:src="@{/js/jquery.matchHeight.min.js}" src="../static/js/jquery.matchHeight.min.js"></script>
+<script th:src="@{/assets/js/main.js}" src="../static/assets/js/main.js"></script>
+<script>
+    (function($){
+
+
+
+    })(jQuery);
+
+
+</script>
+</body>
+</html>
+
+

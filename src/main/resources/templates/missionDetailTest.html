@@ -1,0 +1,357 @@
+<!doctype html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang=""> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang=""> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang=""> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang=""> <!--<![endif]-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>结果详情</title>
+  <meta name="description" content="结果详情">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+  <link rel="stylesheet" th:href="@{'https://cdn.jsdelivr.net/npm/normalize.css@8.0.0/normalize.min.css'}" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.0/normalize.min.css">
+  <link rel="stylesheet" th:href="@{'https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/css/bootstrap.min.css'}" href="https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" th:href="@{'https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css'}" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" th:href="@{'https://cdn.jsdelivr.net/gh/lykmapipo/themify-icons@0.1.2/css/themify-icons.css'}" href="https://cdn.jsdelivr.net/gh/lykmapipo/themify-icons@0.1.2/css/themify-icons.css">
+  <link rel="stylesheet" th:href="@{'https://cdn.jsdelivr.net/npm/pixeden-stroke-7-icon@1.2.3/pe-icon-7-stroke/dist/pe-icon-7-stroke.min.css'}" href="https://cdn.jsdelivr.net/npm/pixeden-stroke-7-icon@1.2.3/pe-icon-7-stroke/dist/pe-icon-7-stroke.min.css">
+  <link rel="stylesheet" th:href="@{'https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.2.0/css/flag-icon.min.css'}" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.2.0/css/flag-icon.min.css">
+  <link rel="stylesheet" th:href="@{/assets/css/cs-skin-elastic.css}" href="../static/assets/css/cs-skin-elastic.css">
+  <link rel="stylesheet" th:href="@{/assets/css/lib/datatable/dataTables.bootstrap.min.css}" href="../static/assets/css/lib/datatable/dataTables.bootstrap.min.css">
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}" href="../static/assets/css/style.css">
+  <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/html5shiv/3.7.3/html5shiv.min.js"></script> -->
+  <link th:href="@{'https://cdn.jsdelivr.net/npm/chartist@0.11.0/dist/chartist.min.css'}" href="https://cdn.jsdelivr.net/npm/chartist@0.11.0/dist/chartist.min.css" rel="stylesheet">
+  <link th:href="@{'https://cdn.jsdelivr.net/npm/jqvmap@1.5.1/dist/jqvmap.min.css'}" href="https://cdn.jsdelivr.net/npm/jqvmap@1.5.1/dist/jqvmap.min.css" rel="stylesheet">
+
+  <link th:href="@{'https://cdn.jsdelivr.net/npm/weathericons@2.1.0/css/weather-icons.css'}" href="https://cdn.jsdelivr.net/npm/weathericons@2.1.0/css/weather-icons.css" rel="stylesheet" />
+  <link th:href="@{'https://cdn.jsdelivr.net/npm/fullcalendar@3.9.0/dist/fullcalendar.min.css'}" href="https://cdn.jsdelivr.net/npm/fullcalendar@3.9.0/dist/fullcalendar.min.css" rel="stylesheet" />
+
+  <style>
+    .flex-container {
+      display: flex;
+      flex-wrap: wrap; /* 允许元素换行 */
+      justify-content: flex-start; /* 水平对齐方式 */
+      align-items: center; /* 垂直对齐方式 */
+      gap: 5px; /* 元素之间的间距 */
+
+    }
+  </style>
+</head>
+
+<body>
+<!-- Left Panel -->
+<aside id="left-panel" class="left-panel">
+  <nav class="navbar navbar-expand-sm navbar-default">
+
+    <div id="main-menu" class="main-menu collapse navbar-collapse">
+      <ul class="nav navbar-nav">
+        <li>
+          <a th:href="@{/index}"  href="#"><i class="menu-icon fa fa-laptop"></i>主页 </a>
+        </li>
+        <li class="menu-title">menu</li><!-- /.menu-title -->
+        <li class="menu-item-has-children dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-cogs"></i>任务中心</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-puzzle-piece"></i><a th:href="@{/Create}" href="missionCreate.html">创建任务</a></li>
+            <li><i class="fa fa-bars"></i><a th:href="@{/manageMission}" href="missionManage.html">任务管理</a></li>
+
+          </ul>
+        </li>
+        <li class="menu-item-has-children dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-list-alt"></i>资源管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-paste"></i><a th:href="@{/manageTemplate}" href="templateManage.html">任务模板</a></li>
+            <li th:if="${currentUser != null && currentUser.whiteListPer == 1}">
+              <i class="fa fa-bars"></i><a th:href="@{/whitelist}" href="missionManage.html">白名单</a>
+            </li>
+          </ul>
+        </li>
+        <li class="menu-item-has-children dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-sitemap"></i>设备管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-hdd-o"></i><a th:href="@{/deviceList}" href="deviceManage.html">设备列表</a><li>
+          </ul>
+        <li>
+
+        <li th:if="${currentUser != null && currentUser.userType == '管理员'}">
+          <a th:href="@{/userManage}"><i class="menu-icon fa fa-user"></i>用户管理 </a>
+        </li>
+
+
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </nav>
+</aside><!-- /#left-panel -->
+
+<!-- Left Panel -->
+
+<!-- Right Panel -->
+
+<div id="right-panel" class="right-panel">
+  <header id="header" class="header">
+    <div class="top-left">
+      <div class="navbar-header">
+        <a class="navbar-brand"><img th:src="@{/images/logo.png}" src="../static/images/logo.png" alt="Logo"></a>
+        <a id="menuToggle" class="menutoggle"><i class="fa fa-bars"></i></a>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="header-menu">
+        <div class="user-area dropdown float-right" style="margin-right: 50px;">
+          <a th:href="@{/index}" style="text-decoration: none; color: #fff; padding: 8px 15px; border-radius: 5px; background: linear-gradient(45deg, #4a90e2, #50e3c2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); transition: all 0.3s;">
+            驾驶舱展示
+          </a>
+        </div>
+        <div class="user-area dropdown float-right">
+          <a href="#" class="dropdown-toggle active" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <img class="user-avatar rounded-circle" th:src="@{/images/admin1.jpg}" src="../static/images/admin1.jpg" alt="User Avatar">
+          </a>
+          <div class="user-menu dropdown-menu">
+            <a class="nav-link" th:if="${currentUser != null && currentUser.userType == '管理员'}" th:href="@{/userManage}"><i class="fa fa-user"></i>用户管理</a>
+            <a class="nav-link" th:href="@{/updatePassword}"><i class="fa fa-cog"></i>修改密码</a>
+            <a class="nav-link" th:href="@{/logout}" href="#"><i class="fa fa-power-off"></i>注销</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- /#header -->
+  <!-- Content -->
+  <div class="content">
+    <!-- Animated -->
+    <div class="animated fadeIn">
+
+
+      <div class="clearfix"></div>
+      <!-- Orders -->
+
+      <div class="orders">
+        <div class="row">
+          <div class="col-xl-12">
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <strong class="card-title">任务详情</strong>
+                <div class="alert-value-input-container" style="display: flex; align-items: center;">
+                  <!--<input type="text" id="alertValueInput" placeholder="预警值">-->
+                  <!--<button id="updateAlertValue">设置</button>-->
+
+                  <div class="input-group">
+                    <input type="text" id="input2-group2" name="input2-group2" placeholder="预警值" class="form-control">
+                    <div class="input-group-btn"><button id="updateAlertValue" class="btn btn-primary">设置</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body">
+                <table id="mission-progress-table" data-toggle="table" data-show-columns="true" data-detail-view="true" style="width:100%">
+                  <thead>
+                  <!--<tr>
+                      <th data-field="deviceId">采集设备</th>
+                      <th data-field="collectionCount">采集条数</th>
+                      <th data-field="warningNum">告警数</th>
+                      <th data-field="time">时间</th>
+                      <th data-field="actions">操作</th>
+                  </tr>-->
+                  </thead>
+                </table>
+
+
+
+              </div>
+            </div>
+          </div>  <!-- /.col-lg-8 -->
+        </div>
+      </div>
+      <!-- /.orders -->
+
+
+    </div>
+    <!-- .animated -->
+  </div>
+  <!-- /.content -->
+  <div class="clearfix"></div>
+
+</div>
+<!-- /#right-panel -->
+
+<!-- Scripts -->
+<script th:src="@{'https://cdn.jsdelivr.net/npm/jquery@2.2.4/dist/jquery.min.js'}" src="https://cdn.jsdelivr.net/npm/jquery@2.2.4/dist/jquery.min.js"></script>
+<script th:src="@{'https://cdn.jsdelivr.net/npm/popper.js@1.14.4/dist/umd/popper.min.js'}" src="https://cdn.jsdelivr.net/npm/popper.js@1.14.4/dist/umd/popper.min.js"></script>
+<script th:src="@{'https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/js/bootstrap.min.js'}" src="https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/js/bootstrap.min.js"></script>
+<script th:src="@{'https://cdn.jsdelivr.net/npm/jquery-match-height@0.7.2/dist/jquery.matchHeight.min.js'}" src="https://cdn.jsdelivr.net/npm/jquery-match-height@0.7.2/dist/jquery.matchHeight.min.js"></script>
+<script th:src="@{/assets/js/main.js}" src="../static/assets/js/main.js"></script>
+<script th:src="@{/assets/js/lib/data-table/datatables.min.js}" src="../static/assets/js/lib/data-table/datatables.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/dataTables.bootstrap.min.js}" src="../static/assets/js/lib/data-table/dataTables.bootstrap.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/dataTables.buttons.min.js}" src="../static/assets/js/lib/data-table/dataTables.buttons.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/buttons.bootstrap.min.js}" src="../static/assets/js/lib/data-table/buttons.bootstrap.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/jszip.min.js}" src="../static/assets/js/lib/data-table/jszip.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/vfs_fonts.js}" src="../static/assets/js/lib/data-table/vfs_fonts.js"></script>
+<script th:src="@{/assets/js/lib/data-table/buttons.html5.min.js}" src="../static/assets/js/lib/data-table/buttons.html5.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/buttons.print.min.js}" src="../static/assets/js/lib/data-table/buttons.print.min.js"></script>
+<script th:src="@{/assets/js/lib/data-table/buttons.colVis.min.js}" src="../static/assets/js/lib/data-table/buttons.colVis.min.js"></script>
+<script th:src="@{/assets/js/init/datatables-init.js}" src="../static/assets/js/init/datatables-init.js"></script>
+
+<!--Local Stuff-->
+
+<script>
+  (function($) {
+
+    $(document).ready(function() {
+      // 从 URL 中获取 missionId
+      const segments = window.location.pathname.split('/');
+      const missionId = segments[segments.length - 1];
+
+      // 使用 missionId 发起 AJAX 请求
+      $.getJSON("/missionJson/" + missionId, function(data) {
+        // 初始化 Bootstrap Table
+        //console.log('Raw response data:', data);
+        var threshold = data.warningValue;
+        var table = $('#mission-progress-table').DataTable({
+          data: data.missionProgresses,
+          dom: 'lrtip',
+          columns: [
+            { data: 'deviceId', title: '采集设备', width: '25%' },
+            { data: 'analysisCount', title: '采集条数', width: '15%' },
+            { data: 'warningNum', title: '预警数', width: '10%' },
+            { data: 'time',
+              title: '时间',
+              width: '35%',
+              // 使用 render 函数格式化时间
+              render: function (data, type, row) {
+                // 确保 data 是一个有效的日期字符串或毫秒数
+                let date = new Date(data);
+                // 使用 toLocaleString 进行基本格式化
+                // 你可以根据需要替换为你喜欢的格式化方式，例如使用 moment.js 或其他库
+                return date.toLocaleString();
+              }
+            },
+            {
+              title: '操作',
+              defaultContent: '<i class="fa fa-plus-square" aria-hidden="true"></i>',
+              className: 'dt-body-center',
+              width: '15%',
+              orderable: false
+            },
+            // 其他列...
+          ],
+          rowCallback: function(row, data) {
+            // 给每行添加一个点击事件监听器
+            $(row).on('click', function() {
+              var rowObj = table.row(row);
+              if (rowObj.child.isShown()) {
+                // 如果子行已经显示，则隐藏它
+                rowObj.child.hide();
+                // 更改图标为加号
+                $(row).find('.dt-body-center i').removeClass('fa-minus-square').addClass('fa-plus-square');
+              } else {
+                // 如果子行未显示，则显示它
+                rowObj.child(format(data.missionDetails)).show();
+                // 更改图标为减号
+                $(row).find('.dt-body-center i').removeClass('fa-plus-square').addClass('fa-minus-square');
+              }
+            });
+          }
+        });
+        function parseSourceFiles(sourceFilesString) {
+          return sourceFilesString.split(',').map(path => {
+            let file = { path };
+            const extension = path.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png', 'gif','avif'].includes(extension)) {
+              file.type = 'image';
+              // 假设这里的路径就是可以直接访问的URL，如果是在服务器上，可能需要转换成实际的URL
+              file.thumbnailUrl = path;
+              file.fullUrl = path;
+            } else {
+              file.type = 'other';
+            }
+            return file;
+          });
+        }
+        function format(details) {
+          var html = [];
+          html.push('<table class="table table-bordered detail-view">');
+          // 表头
+          html.push('<thead><tr><th>采集源</th><th>标题</th><th>文本相似度</th><th>图片相似度</th><th>音频相似度</th><th>视频相似度</th><th>总相似度</th><th>源文件</th></tr></thead>');
+          html.push('<tbody>');
+          //var threshold = 80;
+          $.each(details, function(key, value) {
+            var overallRateStyle = value.overallRate > threshold ? ' style="background-color: yellow;"' : '';
+            html.push('<tr' + overallRateStyle + '>');
+            html.push('<td>' + value.source + '</td>');
+            html.push('<td><a  target="_blank" href="'+value.link+'">' + value.title + '</a></td>');
+            // 根据 total similarity 判断是否应用红色样式
+            html.push('<td>' + value.textSimilarityRate + '</td>');
+            html.push('<td>' + value.imageRate + '</td>');
+            html.push('<td>' + value.audioRate + '</td>');
+            html.push('<td>' + value.videoRate + '</td>');
+            html.push('<td>' + value.overallRate + '</td>');
+
+            var files = parseSourceFiles(value.resultRoute);
+            // 添加源文件列
+            var sourceFilesHtml = '<td class="flex-container">';
+            files.forEach(file => {
+              if (file.type === 'image') {
+                // 显示一个缩略图并添加一个链接到原图
+                /*var thumbnail = '<img src="../files/' + file.thumbnailUrl + '" title="点击查看原图" style="max-width:50px;max-height:50px;">';
+                var fullImageLink = '<a href="../files/' + file.fullUrl + '" target="_blank">查看原图</a>';
+                sourceFilesHtml += thumbnail + ' <br> ' + fullImageLink + '<br>';*/
+                var thumbnail = `
+                                  <a href="../files/${file.fullUrl}" target="_blank">
+                                    <img src="../files/${file.thumbnailUrl}"
+                                         alt="预览图"
+                                         title="点击以查看原图"
+                                         style="max-width:50px;max-height:50px;">
+                                  </a>`;
+                sourceFilesHtml += thumbnail + '<br>';
+              } else {
+                // 如果是非图片文件，只显示文件名或链接
+                sourceFilesHtml += '<a href="../files/' + file.path + '" target="_blank">' + file.path + '</a><br>';
+              }
+            });
+            sourceFilesHtml += '</td>';
+
+            // ... 其他代码保持不变 ...
+
+            html.push(sourceFilesHtml);
+            html.push('</tr>');
+          });
+          html.push('</tbody>');
+          html.push('</table>');
+          return $(html.join(''));
+        }
+      });
+    });
+
+
+
+    //下拉详情点击事件
+    $(document).ready(function() {
+      // 为所有的按钮绑定 click 事件
+      $('button[name="details"]').on('click', function() {
+        // 获取按钮的ID，从中提取出 missionSubId
+        var buttonId = $(this).attr('id');
+        var missionSubId = buttonId.replace('show-details-', '');
+
+        // 根据 missionSubId 找到对应的详细信息行
+        var detailRowId = 'detail-row-' + missionSubId;
+        var detailRow = $('#' + detailRowId);
+
+        // 判断当前详细信息行是否可见，以决定是显示还是隐藏
+        if (detailRow.is(":visible")) {
+          // 如果可见，则隐藏详细信息行
+          detailRow.hide();
+          // 改变按钮文本为 "Show Details"
+          $(this).text('Show Details');
+        } else {
+          // 如果不可见，则显示详细信息行
+          detailRow.show();
+          // 改变按钮文本为 "Hide Details"
+          $(this).text('Hide Details');
+        }
+      });
+    });
+  })(jQuery);
+</script>
+</body>
+</html>

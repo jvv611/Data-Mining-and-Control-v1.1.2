@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>权限变更请求确认</title>
+</head>
+<body>
+<h1>审计员权限确认</h1>
+<table>
+    <thead>
+    <tr>
+        <th>请求ID</th>
+        <th>用户名</th>
+        <th>权限类型</th>
+        <th>新权限</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="request : ${requests}">
+        <td th:text="${request.id}"></td>
+        <td th:text="${request.userName}"></td>
+        <td th:text="${request.permissionType}"></td>
+        <td th:text="${request.newPermission}"></td>
+
+        <td>
+            <form th:action="@{/auditor/confirm-request}" method="post" style="display:inline;">
+                <input type="hidden" name="requestId" th:value="${request.id}">
+                <button type="submit" name="action" value="APPROVE">确认</button>
+            </form>
+            <form th:action="@{/auditor/confirm-request}" method="post" style="display:inline;">
+                <input type="hidden" name="requestId" th:value="${request.id}">
+                <button type="submit" name="action" value="REJECT">拒绝</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

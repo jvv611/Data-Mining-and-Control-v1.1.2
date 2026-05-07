@@ -1,0 +1,1110 @@
+<!doctype html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang=""> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang=""> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang=""> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang=""> <!--<![endif]-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>主页</title>
+  <meta name="description" content="主页">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+  <link rel="stylesheet" th:href="@{/lib/normalize.min.css}" href="../static/lib/normalize.min.css">
+  <link rel="stylesheet" th:href="@{/lib/bootstrap.min.css}" href="../static/lib/bootstrap.min.css">
+  <link rel="stylesheet" th:href="@{/lib/font-awesome.min.css}" href="../static/lib/font-awesome.min.css">
+  <link rel="stylesheet" th:href="@{/lib/themify-icons.css}" href="../static/lib/themify-icons.css">
+  <link rel="stylesheet" th:href="@{/lib/pe-icon-7-stroke.min.css}" href="../static/lib/pe-icon-7-stroke.min.css">
+  <link rel="stylesheet" th:href="@{/lib/flag-icon.min.css}" href="../static/lib/flag-icon.min.css">
+  <link rel="stylesheet" th:href="@{/assets/css/cs-skin-elastic.css}" href="../static/assets/css/cs-skin-elastic.css">
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}" href="../static/assets/css/style.css">
+  <!-- <script type="text/javascript" src="https://cdn.jsdelivr.net/html5shiv/3.7.3/html5shiv.min.js"></script> -->
+  <!--    <link href="https://cdn.jsdelivr.net/npm/chartist@0.11.0/dist/chartist.min.css" rel="stylesheet">-->
+  <!--    <link href="https://cdn.jsdelivr.net/npm/jqvmap@1.5.1/dist/jqvmap.min.css" rel="stylesheet">-->
+
+  <!--    <link href="https://cdn.jsdelivr.net/npm/weathericons@2.1.0/css/weather-icons.css" rel="stylesheet" />-->
+  <!--    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@3.9.0/dist/fullcalendar.min.css" rel="stylesheet" />-->
+  <!--<link href="../static/home/resources/css/axure_rp_page.css" type="text/css" rel="stylesheet"/>
+  <link href="../static/home/data/styles.css" type="text/css" rel="stylesheet"/>
+  <link href="../static/home/files/index/styles.css" type="text/css" rel="stylesheet"/>-->
+  <style>
+    #weatherWidget .currentDesc {
+      color: #ffffff!important;
+    }
+    .traffic-chart {
+      min-height: 335px;
+    }
+    #flotPie1  {
+      height: 150px;
+    }
+    #flotPie1 td {
+      padding:3px;
+    }
+    #flotPie1 table {
+      top: 20px!important;
+      right: -10px!important;
+    }
+    .chart-container {
+      display: table;
+      min-width: 270px ;
+      text-align: left;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    #flotLine5  {
+      height: 105px;
+    }
+
+    #flotBarChart {
+      height: 150px;
+    }
+    #cellPaiChart{
+      height: 160px;
+    }
+
+  </style>
+  <style>
+    .user-area a:hover {
+      background: linear-gradient(40deg, #50e3c2, #4a90e2);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+   
+  </style>
+</head>
+
+<body>
+<!-- Left Panel -->
+<aside id="left-panel" class="left-panel">
+  <nav class="navbar navbar-expand-sm navbar-default">
+
+    <div id="main-menu" class="main-menu collapse navbar-collapse">
+      <ul class="nav navbar-nav">
+        <li>
+          <a th:href="@{/home}"  href="#"><i class="menu-icon fa fa-laptop"></i>主页 </a>
+        </li>
+        <li class="menu-item-has-children dropdown" th:if="${currentUser.userType != 'AUDITOR'}">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-dashboard"></i>任务管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li th:if="${currentUser != null && currentUser.userType == 'USER'}">
+              <i class="fa fa-puzzle-piece"></i><a th:href="@{/Create}" href="missionCreate.html">任务发布</a>
+            </li>
+            <li><i class="fa fa-bars"></i><a th:href="@{/manageMission}" href="missionManage.html">任务列表</a></li>
+            <li><i class="fa fa-paste"></i><a th:href="@{/manageTemplate}" href="templateManage.html">任务模板管理</a></li>
+            <li th:if="${currentUser != null && currentUser.whiteListPer == 1}">
+              <i class="fa fa-filter"></i><a th:href="@{/whitelist}" href="missionManage.html">白名单</a>
+            </li>
+          </ul>
+        </li>
+        <li class="menu-item-has-children dropdown" th:if="${currentUser.userType != 'AUDITOR'}">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-bell"></i>告警信息管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-exclamation-circle"></i><a th:href="@{/warningDetails}" href="templateManage.html">告警信息查看</a></li>
+            <li><i class="fa fa-envelope-o"></i><a th:href="@{/warningNotice}" href="missionManage.html">告警通知设置</a></li>
+          </ul>
+        </li>
+        <li class="menu-item-has-children dropdown" th:if="${currentUser.userType != 'AUDITOR'}">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-sitemap"></i>设备管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="fa fa-hdd-o"></i><a th:href="@{/deviceList}" href="deviceManage.html">设备列表</a><li>
+          </ul>
+        <li>
+        <li class="menu-item-has-children dropdown" th:if="${currentUser != null && currentUser.userType == 'ADMIN'}">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="menu-icon fa fa-gear"></i>系统管理</a>
+          <ul class="sub-menu children dropdown-menu">
+            <li><i class="menu-icon fa fa fa-lock"></i><a th:href="@{/authorityManage}" href="page-login.html">权限管理</a></li>
+            <li><i class="menu-icon fa fa fa-file-text-o"></i><a th:href="@{/logManage}" href="page-register.html">日志查看</a></li>
+            <li><i class="menu-icon fa fa-user"></i><a th:href="@{/userManage}">用户管理 </a></li>
+          </ul>
+        </li>
+        <li th:if="${currentUser != null && currentUser.userType == 'AUDITOR'}">
+          <a th:href="@{/auditor/view-requests}"><i class="menu-icon fa fa-check-square"></i>授权审核 </a>
+        </li>
+
+
+
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </nav>
+</aside><!-- /#left-panel -->
+
+<!-- Left Panel -->
+
+<!-- Right Panel -->
+
+<div id="right-panel" class="right-panel">
+  <header id="header" class="header">
+    <div class="top-left">
+      <div class="navbar-header">
+        <a class="navbar-brand"><img th:src="@{/images/logo.png}" src="../static/images/logo.png" alt="Logo"></a>
+        <a id="menuToggle" class="menutoggle"><i class="fa fa-bars"></i></a>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="header-menu">
+                <div class="user-area dropdown float-right" style="margin-right: 50px;">
+                  <a th:href="@{/index}" style="text-decoration: none; color: #fff; padding: 8px 15px; border-radius: 5px; background: linear-gradient(45deg, #4a90e2, #50e3c2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); transition: all 0.3s;">
+                    驾驶舱展示
+                  </a>
+                </div>
+        <div class="header-left">
+
+          <div class="dropdown for-notification">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="notification" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+              <i class="fa fa-bell"></i>
+              <span class="count bg-danger">3</span>
+            </button>
+            <div class="dropdown-menu" aria-labelledby="notification" x-placement="bottom-start" style="position: absolute; transform: translate3d(-40px, 56px, 0px); top: 0px; left: 0px; will-change: transform;">
+              <p class="red">待处理告警信息</p>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-warning"></i>
+                <p>重庆马拉松</p>
+              </a>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-warning"></i>
+                <p>重庆马拉松</p>
+              </a>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-warning"></i>
+                <p>重庆马拉松</p>
+              </a>
+              <a class="dropdown-item media" href="#">
+                <i class="fa fa-ellipsis-h"></i>
+                <p>查看更多</p>
+              </a>
+            </div>
+          </div>
+
+        </div>
+        <div class="user-area dropdown float-right">
+          <a href="#" class="dropdown-toggle active" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <img class="user-avatar rounded-circle" th:src="@{/images/admin1.jpg}" src="../static/images/admin1.jpg" alt="User Avatar">
+          </a>
+          <div class="user-menu dropdown-menu">
+            <!--            <a class="nav-link" th:if="${currentUser != null && currentUser.userType == '管理员'}" th:href="@{/userManage}"><i class="fa fa-user"></i>用户管理</a>-->
+            <a class="nav-link" th:href="@{/updatePassword}"><i class="fa fa-cog"></i>修改密码</a>
+            <a class="nav-link" th:href="@{/logout}" href="#"><i class="fa fa-power-off"></i>注销</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- Header-->
+  <!-- /#header -->
+  <!-- Content -->
+  <div class="content">
+    <!-- Animated -->
+    <div class="animated fadeIn">
+      <!-- Widgets  -->
+      <div class="row">
+        <div class="col-md-12">
+
+          <div class="card">
+            <div class="card-header">
+              <strong class="card-title" v-if="headerText">设备运行状态</strong>
+              <div class="pull-right">
+                <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#FAAD14;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'PingFang SC ', 'PingFang SC', sans-serif;color:#929292;">忙碌</span></p>
+
+              </div>
+              <!--<div class="pull-right">
+                <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#F5222D;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#929292;">异常</span></p>
+
+              </div>-->
+              <div class="pull-right">
+                <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"></span></span><span style="font-family:'PingFang SC ', 'PingFang SC', sans-serif;color:#929292;">空闲</span></p>
+
+              </div>
+              <div class="pull-right">
+                <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#BFBFBF;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"></span><span style="font-family:'PingFang SC ', 'PingFang SC', sans-serif;color:#929292;">离线</span></p>
+
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="row">
+                <div class="col-lg-3 col-md-6">
+                  <div class="card text-white bg-flat-color-2">
+                    <div class="card-body">
+                      <div class="stat-widget-four">
+                        <div class="stat-icon dib">
+                          <i class="ti-desktop text-white-50"></i>
+                        </div>
+                        <div class="stat-content">
+                          <div class="text-left dib">
+                            <div class="stat-heading">PC设备1</div>
+                            <div class="stat-text">内存使用率: 50%</div>
+                            <div class="stat-text">硬盘使用率: 50%</div>
+                            <div class="stat-text">CPU占用率: 50%</div>
+                            <div class="stat-text">网络: 1mb/s</div>
+                            <!--                            <div class="stat-text">状态: 空闲</div>-->
+                            <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <div class="card text-white bg-flat-color-3">
+                    <div class="card-body">
+                      <div class="stat-widget-four">
+                        <div class="stat-icon dib">
+                          <i class="ti-desktop text-white-50"></i>
+                        </div>
+                        <div class="stat-content">
+                          <div class="text-left dib">
+                            <div class="stat-heading">PC设备2</div>
+                            <div class="stat-text">内存使用率: 50%</div>
+                            <div class="stat-text">硬盘使用率: 50%</div>
+                            <div class="stat-text">CPU占用率: 50%</div>
+                            <div class="stat-text">网络: 1mb/s</div>
+                            <!--                            <div class="stat-text">状态: 空闲</div>-->
+                            <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#BFBFBF;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">离线</span></p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <div class="card text-white bg-flat-color-6">
+                    <div class="card-body">
+                      <div class="stat-widget-four">
+                        <div class="stat-icon dib">
+                          <i class="ti-time text-muted"></i>
+                        </div>
+                        <div class="stat-content">
+                          <div class="text-left dib">
+                            <div class="stat-heading">研判服务器</div>
+                            <div class="stat-text">内存使用率: 50%</div>
+                            <div class="stat-text">硬盘使用率: 50%</div>
+                            <div class="stat-text">CPU占用率: 50%</div>
+                            <div class="stat-text">显卡使用率: 50%</div>
+                            <!--                            <div class="stat-text">状态: 研判中</div>-->
+                            <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <div class="card text-white bg-flat-color-4">
+                    <div class="card-body">
+                      <div class="stat-widget-four">
+                        <div class="stat-icon dib">
+                          <i class="ti-world text-muted"></i>
+                        </div>
+                        <div class="stat-content">
+                          <div class="text-left dib">
+                            <div class="stat-heading">系统服务器</div>
+                            <div class="stat-text">内存使用率: 50%</div>
+                            <div class="stat-text">硬盘使用率: 50%</div>
+                            <div class="stat-text">CPU占用率: 50%</div>
+                            <div class="stat-text">网络: 1mb/s</div>
+                            <!--                            <div class="stat-text">状态: 正常</div>-->
+                            <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="row">
+        <div class="col-lg-1 col-md-6">
+          <img id="left-btn" th:src="@{/images/left.png}" src="../static/images/left.png">
+        </div>
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备1</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备2</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备3</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备4</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备5</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备6</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-4 device-list">
+          <div class="card">
+            <div class="card-body">
+              <div class="stat-widget-four">
+                <div class="stat-icon dib flat-color-1" style="height: 50px;width: 50px">
+                  <img style="height: 100%;width: 100%" th:src="@{/images/ipad3.png}" src="../static/images/ipad3.png">
+                  <!--                  <i class="pe-7s-cash"></i>-->
+                </div>
+                <div class="stat-content">
+                  <div class="text-left dib">
+                    <div class="stat-heading">设备7</div>
+                    <div class="stat-text"><span></span></div>
+                    <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#52C41A;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#FFFFFF;">正常</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-1 col-md-6">
+          <img id="right-btn" th:src="@{/images/right.png}" src="../static/images/right.png">
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="clearfix"></div>
+
+
+    <!-- /To Do and Live Chat -->
+    <!-- Calender Chart Weather  -->
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <strong class="card-title" v-if="headerText">用户行为日志</strong>
+
+
+          </div>
+          <div class="card-body">
+            <!--            <h4 class="card-title box-title">用户行为日志</h4>-->
+            <div class="card-content">
+              <div class="todo-list">
+                <div class="tdl-holder">
+                  <div class="tdl-content">
+                    <ul id="log-list">
+                      <!--                      <li>-->
+                      <!--                        <label>-->
+                      <!--                          <div>-->
+                      <!--                            <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>-->
+                      <!--                            <p style="font-size:14px;"><span style="color:#c2ccd2;">张三 下发任务&nbsp; 搜索词：哼哼哈兮</span>-->
+                      <!--                              <span class="pull-right" style="color:#3ec25c;">&nbsp; 检索源：百度</span></p>-->
+                      <!--                          </div>-->
+                      <!--                        </label>-->
+                      <!--                      </li>-->
+                      <!--                      <li>-->
+                      <!--                        <label>-->
+                      <!--                          <div>-->
+                      <!--                            <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>-->
+                      <!--                            <p style="font-size:14px;"><span style="color:#c2ccd2;">管理员修改 张三的白名单权限为 允许</span>-->
+                      <!--                            <span style="color:#3ec25c;">&nbsp; 待审核</span></p>-->
+                      <!--                          </div>-->
+                      <!--                        </label>-->
+                      <!--                      </li>-->
+                      <!--                      <li>-->
+                      <!--                        <label>-->
+                      <!--                          <div>-->
+                      <!--                            <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>-->
+                      <!--                            <p style="font-size:14px;"><span style="color:#c2ccd2;">管理员修改 张三的任务模版权限为 允许查看所有</span>-->
+                      <!--                              <span style="color:#3ec25c;">&nbsp; 待审核</span></p>-->
+                      <!--                          </div>-->
+                      <!--                        </label>-->
+                      <!--                      </li>-->
+                      <!--                      <li>-->
+                      <!--                        <label>-->
+                      <!--                          <div>-->
+                      <!--                            <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>-->
+                      <!--                            <p style="font-size:14px;"><span style="color:#c2ccd2;">张三 下发任务&nbsp; 搜索词：哼哼哈兮</span>-->
+                      <!--                              <span class="pull-right" style="color:#3ec25c;">&nbsp; 检索源：百度</span></p>-->
+                      <!--                          </div>-->
+                      <!--                        </label>-->
+                      <!--                      </li>-->
+
+                      <!--                      <li>-->
+                      <!--                        <label>-->
+                      <!--                          <div>-->
+                      <!--                            <p style="font-size:12px;"><span style="color:#999999;">2024年11月2日 08:01:55</span></p>-->
+                      <!--                            <p style="font-size:14px;"><span style="color:#c2ccd2;">管理员修改 张三的白名单权限为 允许</span>-->
+                      <!--                              <span style="color:#3ec25c;">&nbsp; 已通过</span></p>-->
+                      <!--                          </div>-->
+                      <!--                        </label>-->
+                      <!--                      </li>-->
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="clearfix" style="height: 20px"></div>
+            <button type="submit" id="logMore" class="btn btn-lg btn-info btn-block">
+              <i class="fa fa-ellipsis-h"></i>&nbsp;
+              <span>查看更多</span>
+            </button>
+          </div> <!-- /.card-body -->
+        </div><!-- /.card -->
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <strong class="card-title" v-if="headerText">告警展示</strong>
+            <div class="pull-right">
+              <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#ea0c1f;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#929292;">高</span></p>
+
+            </div>
+            <div class="pull-right">
+              <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#FAAD14;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'PingFang SC ', 'PingFang SC', sans-serif;color:#929292;">中</span></p>
+
+            </div>
+            <div class="pull-right">
+              <p><span style="font-family:'Lucida Grande ', 'Lucida Grande', sans-serif;color:#BFBFBF;">●</span><span style="font-family:'Microsoft Tai Le', sans-serif;color:rgba(0, 0, 0, 0.42745098039215684);"> </span><span style="font-family:'Microsoft Tai Le', sans-serif;color:#929292;">低</span></p>
+
+            </div>
+
+          </div>
+          <div class="card-body">
+            <table class="table">
+              <thead>
+              <tr>
+                <th scope="col">搜索词</th>
+                <th scope="col">告警内容</th>
+                <th scope="col">来源</th>
+                <th scope="col">时间</th>
+                <th scope="col">级别</th>
+              </tr>
+              </thead>
+              <tbody id="warningDetails">
+<!--              <tr>-->
+<!--                <td>马拉松</td>-->
+<!--                <td>重庆马拉松</td>-->
+<!--                <td>百度</td>-->
+<!--                <td>2024-11-10 19:42:44</td>-->
+<!--                <td><img style="width:30px;height:30px" th:src="@{/images/warningFill.png}"  src="../static/images/warningFill.png"></td>-->
+<!--              </tr>-->
+<!--              <tr>-->
+<!--                <td>马拉松</td>-->
+<!--                <td>重庆马拉松</td>-->
+<!--                <td>知乎</td>-->
+<!--                <td>2024-11-10 19:42:44</td>-->
+<!--                <td><img style="width:30px;height:30px" th:src="@{/images/warningFill.png}" src="../static/images/warningFill.png"></td>-->
+<!--              </tr>-->
+<!--              <tr>-->
+<!--                <td>马拉松</td>-->
+<!--                <td>重庆马拉松</td>-->
+<!--                <td>搜狗</td>-->
+<!--                <td>2024-11-10 19:42:44</td>-->
+<!--                <td><img style="width:30px;height:30px" th:src="@{/images/warningFill2.png}" src="../static/images/warningFill2.png"></td>-->
+<!--              </tr>-->
+<!--              <tr>-->
+<!--                <td>马拉松</td>-->
+<!--                <td>重庆马拉松</td>-->
+<!--                <td>新浪</td>-->
+<!--                <td>2024-11-10 19:42:44</td>-->
+<!--                <td><img style="width:30px;height:30px" th:src="@{/images/warningFill3.png}" src="../static/images/warningFill3.png"></td>-->
+<!--              </tr>-->
+<!--              <tr>-->
+<!--                <td>马拉松</td>-->
+<!--                <td>重庆马拉松</td>-->
+<!--                <td>新浪</td>-->
+<!--                <td>2024-11-10 19:42:44</td>-->
+<!--                <td><img style="width:30px;height:30px" th:src="@{/images/warningFill2.png}" src="../static/images/warningFill2.png"></td>-->
+<!--              </tr>-->
+              </tbody>
+            </table>
+            <button id="warningMore" type="submit" class="btn btn-lg btn-info btn-block">
+              <i class="fa fa-ellipsis-h"></i>&nbsp;
+              <span>查看更多</span>
+            </button>
+
+          </div> <!-- /.card-body -->
+        </div><!-- /.card -->
+      </div>
+
+
+    </div>
+    <!-- /Calender Chart Weather -->
+  </div>
+</div>
+<!-- /.content -->
+<div class="clearfix"></div>
+<!-- Footer -->
+
+<!-- /.site-footer -->
+</div>
+<!-- /#right-panel -->
+
+<!-- Scripts -->
+<script th:src="@{/jquery/jquery.min.js}" src="../static/jquery/jquery.min.js"></script>
+<script th:src="@{/js/popper.min.js}" src="../static/js/popper.min.js"></script>
+<script th:src="@{/js/bootstrap.min.js}" src="../static/js/bootstrap.min.js"></script>
+<script th:src="@{/js/jquery.matchHeight.min.js}" src="../static/js/jquery.matchHeight.min.js"></script>
+<script th:src="@{/assets/js/main.js}" src="../static/assets/js/main.js"></script>
+
+<!--  Chart js -->
+<!--<script src="https://cdn.jsdelivr.net/npm/chart.js@2.7.3/dist/Chart.bundle.min.js"></script>-->
+<script th:src="@{/assets/js/init/chartjs-init.js}" src="../static/assets/js/init/chartjs-init.js"></script>
+<!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+<script th:src="@{/js/chart.js}" src="../static/js/chart.js"></script>
+<!--Chartist Chart-->
+<!--<script src="https://cdn.jsdelivr.net/npm/chartist@0.11.0/dist/chartist.min.js"></script>-->
+<!--<script src="https://cdn.jsdelivr.net/npm/chartist-plugin-legend@0.6.2/chartist-plugin-legend.min.js"></script>-->
+
+<!--<script src="https://cdn.jsdelivr.net/npm/jquery.flot@0.8.3/jquery.flot.min.js"></script>-->
+<!--<script src="https://cdn.jsdelivr.net/npm/flot-pie@1.0.0/src/jquery.flot.pie.min.js"></script>-->
+<!--<script src="https://cdn.jsdelivr.net/npm/flot-spline@0.0.1/js/jquery.flot.spline.min.js"></script>-->
+
+<!--<script src="https://cdn.jsdelivr.net/npm/simpleweather@3.1.0/jquery.simpleWeather.min.js"></script>-->
+<script th:src="@{/assets/js/init/weather-init.js}" src="../static/assets/js/init/weather-init.js"></script>
+
+<script th:src="@{/js/moment.min.js}" src="../static/js/moment.min.js"></script>
+<!--<script src="https://cdn.jsdelivr.net/npm/fullcalendar@3.9.0/dist/fullcalendar.min.js"></script>-->
+<script th:src="@{/assets/js/init/fullcalendar-init.js}" src="../static/assets/js/init/fullcalendar-init.js"></script>
+
+<!--Local Stuff-->
+<script>
+  (function($) {
+    $(document).ready(function() {
+      let eventSource = new EventSource('/homeData');
+
+      function setupEventSource() {
+        eventSource.onmessage = function(event) {
+          try {
+            const data = JSON.parse(event.data);
+            console.log('Received data:', data);
+
+
+            // 更新用户行为日志
+            updateStatisticsInfo(data.missions,data.permission);
+            //更新告警展示
+            updateDetails(data.missionDetails);
+
+
+          } catch (error) {
+            console.error('Error parsing SSE data:', error);
+          }
+        };
+
+        eventSource.onerror = function(event) {
+          console.error('SSE error:', event);
+          // 尝试重新连接
+          eventSource.close();
+          console.log('Attempting to reconnect...');
+          setTimeout(() => {
+            eventSource = new EventSource('/homeData');
+            setupEventSource(); // 重新绑定事件处理函数
+          }, 2000); // 增加 2 秒的延迟
+        };
+      }
+      // 初始化 EventSource 并绑定事件处理函数
+      setupEventSource();
+      function updateStatisticsInfo(missions, permissions) {
+        // 合并数据
+        const combinedData = missions.concat(permissions);
+
+        // 按时间降序排列
+        combinedData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        // 截取前五条数据
+        const topFiveData = combinedData.slice(0, 5);
+
+        // 生成 HTML 内容
+        const logListHtml = topFiveData.map(item => {
+          if (item.keywords) {
+            // 任务下发
+            return `
+                <li>
+                    <label>
+                        <div>
+                            <p style="font-size:12px;"><span style="color:#999999;">${new Date(item.date).toLocaleString()}</span></p>
+                            <p style="font-size:14px;"><span style="color:#e9ecef;">${item.user.userName} 下发任务 搜索词：${item.keywords}</span></p>
+                        </div>
+                    </label>
+                </li>
+            `;
+          } else {
+            // 修改权限
+            return `
+                <li>
+                    <label>
+                        <div>
+                            <p style="font-size:12px;"><span style="color:#999999;">${new Date(item.date).toLocaleString()}</span></p>
+                            <p style="font-size:14px;"><span style="color:#e9ecef;">${item.requestName} 修改了 ${item.userName} 的 ${item.permissionType} 为 "${item.newPermission}"</span>
+                            <span class="pull-right" style="color:#ffc107;">&nbsp; ${item.status}</span></p>
+                        </div>
+                    </label>
+                </li>
+            `;
+          }
+        }).join('');
+
+        // 插入到页面中
+        $('#log-list').html(logListHtml);
+      }
+    });
+
+    function updateDetails(missionDetails) {
+      // 按时间降序排列
+      missionDetails.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const topFiveData = missionDetails.slice(0, 5);
+      // 生成 HTML 内容
+      const tableRowsHtml = topFiveData.map(item => {
+        let levelImage;
+        switch (item.level) {
+          case '高':
+            levelImage = 'images/warningFill.png';
+            break;
+          case '中':
+            levelImage = 'images/warningFill2.png';
+            break;
+          case '低':
+            levelImage = 'images/warningFill3.png';
+            break;
+          default:
+            levelImage = 'images/warningFill.png';
+        }
+        // 截取告警内容，超出15个字用...省略
+        const truncatedTitle = item.title.length > 12 ? item.title.substring(0, 12) + '...' : item.title;
+        // 将告警内容变成链接形式
+        const linkedTitle = `<a href="${item.link}" target="_blank">${truncatedTitle}</a>`;
+
+        return `
+            <tr>
+                <td>${item.keywords}</td>
+                <td>${linkedTitle}</td>
+                <td>${item.source}</td>
+                <td>${new Date(item.date).toLocaleString()}</td>
+                <td><img style="width:30px;height:30px" src="${levelImage}"></td>
+            </tr>
+        `;
+      }).join('');
+
+      // 插入到页面中
+      $('#warningDetails').html(tableRowsHtml);
+    }
+
+    $(document).ready(function() {
+      // 行为日志查看更多按钮点击事件
+      $('#logMore').on('click', function() {
+
+        // 发送 AJAX 请求
+        $.ajax({
+          url: '/logManage' , // 替换为你的后端接口地址
+          type: 'GET',
+          success: function(response, status, xhr) {
+            // 获取 HTTP 状态码
+            var statusCode = xhr.status;
+
+            // 处理 HTTP 状态码
+            if (statusCode === 200) {
+              // 重定向到详情页面
+              window.location.href = '/logManage';
+            } else {
+              // 处理错误
+              console.error('Error fetching mission details:', statusCode);
+              alert('无法查看更多日志信息');
+            }
+          },
+          error: function(xhr, status, error) {
+            // 处理错误
+            console.error('Error fetching mission details:', xhr.status, error);
+            alert('无法查看更多日志信息，请稍后再试。');
+          }
+        });
+      });
+
+      // 告警信息查看更多按钮点击事件
+      $('#warningMore').on('click', function() {
+
+        // 发送 AJAX 请求
+        $.ajax({
+          url: '/warningDetails' , // 替换为你的后端接口地址
+          type: 'GET',
+          success: function(response, status, xhr) {
+            // 获取 HTTP 状态码
+            var statusCode = xhr.status;
+
+            // 处理 HTTP 状态码
+            if (statusCode === 200) {
+              // 重定向到详情页面
+              window.location.href = '/warningDetails';
+            } else {
+              // 处理错误
+              //console.error('Error fetching mission details:', statusCode);
+              alert('无法查看更多日志信息');
+            }
+          },
+          error: function(xhr, status, error) {
+            // 处理错误
+            //console.error('Error fetching mission details:', xhr.status, error);
+            alert('无法查看更多日志信息，请稍后再试。');
+          }
+        });
+      });
+
+    });
+    $(document).ready(function() {
+      const devices = $('.device-list');
+      let currentIndex = 0;
+
+      function showDevices() {
+        devices.each(function(index) {
+          if (index >= currentIndex && index < currentIndex + 5) {
+            $(this).show();
+          } else {
+            $(this).hide();
+          }
+        });
+      }
+
+      $('#left-btn').click(function() {
+        if (currentIndex > 0) {
+          currentIndex--;
+          showDevices();
+        }
+      });
+
+      $('#right-btn').click(function() {
+        if (currentIndex < devices.length - 5) {
+          currentIndex++;
+          showDevices();
+        }
+      });
+
+      // Initial display
+      showDevices();
+    });
+    "use strict";
+
+    // var eventSource = new EventSource('/stream1'); // 替换为您的SSE端点
+    //
+    // eventSource.onmessage = function(event) {
+    //     try {
+    //         var data = JSON.parse(event.data);
+    //         updateDashboard(data); // 使用接收到的数据更新驾驶舱数据
+    //     } catch (error) {
+    //         console.error('Error parsing data:', error);
+    //     }
+    // };
+    //
+    // eventSource.onerror = function(event) {
+    //     console.error('EventSource error:', event);
+    //     // 处理错误，例如尝试重新连接
+    // };
+
+    // //line chart
+    // var ctx = document.getElementById( "lineChart1" );
+    //
+    // var myChart = new Chart( ctx, {
+    //     type: 'line',
+    //     data: {
+    //         labels: [ "时间", "时间", "时间", "时间", "时间", "时间", "时间" ],
+    //         datasets: [
+    //             {
+    //                 label: "PC设备",
+    //                 borderColor: "rgba(0,0,0,.09)",
+    //                 borderWidth: "1",
+    //                 backgroundColor: "rgba(0,0,0,.07)",
+    //                 data: [ 20, 47, 35, 43, 65, 45, 35 ]
+    //             },
+    //             {
+    //                 label: "移动设备",
+    //                 borderColor: "rgba(0, 194, 146, 0.9)",
+    //                 borderWidth: "1",
+    //                 backgroundColor: "rgba(0, 194, 146, 0.5)",
+    //                 pointHighlightStroke: "rgba(26,179,148,1)",
+    //                 data: [ 16, 32, 18, 27, 42, 33, 44 ]
+    //             }
+    //         ]
+    //     },
+    //     options: {
+    //         responsive: true,//是否随容器大小变化
+    //
+    //         tooltips: {
+    //             mode: 'index',
+    //             intersect: false
+    //         },
+    //         hover: {
+    //             mode: 'nearest',
+    //             intersect: true
+    //         },
+    //         legend: {
+    //             maxHeight: 400,
+    //             maxWidth: 800
+    //         }
+    //     }
+    // } );
+    // //pie chart
+    // var ctx = document.getElementById( "pieChart" );
+    // ctx.height = 300;
+    // var myChart = new Chart( ctx, {
+    //     type: 'pie',
+    //     data: {
+    //         datasets: [ {
+    //             data: [ 45, 25, 20, 10 ],
+    //             backgroundColor: [
+    //                 "rgba(0, 194, 146,0.9)",
+    //                 "rgba(0, 194, 146,0.7)",
+    //                 "rgba(0, 194, 146,0.5)",
+    //                 "rgba(0,0,0,0.07)"
+    //             ],
+    //             hoverBackgroundColor: [
+    //                 "rgba(0, 194, 146,0.9)",
+    //                 "rgba(0, 194, 146,0.7)",
+    //                 "rgba(0, 194, 146,0.5)",
+    //                 "rgba(0,0,0,0.07)"
+    //             ]
+    //
+    //         } ],
+    //         labels: [
+    //             "百度",
+    //             "微博",
+    //             "搜狐"
+    //         ]
+    //     },
+    //     options: {
+    //         responsive: true
+    //
+    //     }
+    // } );
+
+    //line chart
+    // var ctx = document.getElementById( "lineChart" );
+    // ctx.height = 150;
+    // var myChart = new Chart( ctx, {
+    //     type: 'line',
+    //     data: {
+    //         labels: [ "时间", "时间", "时间", "时间", "时间", "时间", "时间" ],
+    //         datasets: [
+    //             {
+    //                 label: "PC设备",
+    //                 borderColor: "rgba(0,0,0,.09)",
+    //                 borderWidth: "1",
+    //                 backgroundColor: "rgba(0,0,0,.07)",
+    //                 data: [ 20, 47, 35, 43, 65, 45, 35 ]
+    //             },
+    //             {
+    //                 label: "移动设备",
+    //                 borderColor: "rgba(0, 194, 146, 0.9)",
+    //                 borderWidth: "1",
+    //                 backgroundColor: "rgba(0, 194, 146, 0.5)",
+    //                 pointHighlightStroke: "rgba(26,179,148,1)",
+    //                 data: [ 16, 32, 18, 27, 42, 33, 44 ]
+    //             }
+    //         ]
+    //     },
+    //     options: {
+    //         responsive: true,
+    //         tooltips: {
+    //             mode: 'index',
+    //             intersect: false
+    //         },
+    //         hover: {
+    //             mode: 'nearest',
+    //             intersect: true
+    //         }
+    //
+    //     }
+    // } );
+
+
+
+    // // single bar chart
+    // var ctx = document.getElementById( "singelBarChart" );
+    // ctx.height = 150;
+    // var myChart = new Chart( ctx, {
+    //     type: 'bar',
+    //     data: {
+    //         labels: [ "任务1", "任务2", "任务3", "任务4", "任务5", "任务6", "任务7" ],
+    //         datasets: [
+    //             {
+    //                 label: "任务进度",
+    //                 data: [ 55, 50, 75, 80, 56, 55, 60 ],
+    //                 borderColor: "rgba(0, 194, 146, 0.9)",
+    //                 borderWidth: "0",
+    //                 backgroundColor: "rgba(0, 194, 146, 0.5)"
+    //             }
+    //         ]
+    //     },
+    //     options: {
+    //         scales: {
+    //             yAxes: [ {
+    //                 ticks: {
+    //                     beginAtZero: true
+    //                 }
+    //             } ]
+    //         }
+    //     }
+    // } );
+
+    //warning chart
+    var ctx = document.getElementById( "warningChart" );
+    var myChart = new Chart( ctx, {
+              type: 'bar',
+
+              data: {
+                labels: [
+                  "任务1",
+                  "任务2",
+                  "任务3",
+                  "任务4",
+                  "任务5"
+                ],
+                datasets: [{
+                  axis: 'y',
+                  label: '预警数',
+                  data: [65, 59, 80, 81, 56],
+                  fill: false,
+                  backgroundColor: "rgba(255, 99, 132, 0.2)",
+                  borderColor: "rgb(255, 99, 132)",
+                  borderWidth: 1
+                }]
+
+              },
+              options: {
+                indexAxis: 'y',
+              },
+            }
+    );
+
+    //doughut chart
+    var ctx = document.getElementById( "doughutChart" );
+    ctx.height = 150;
+    var myChart = new Chart( ctx, {
+      type: 'doughnut',
+      data: {
+        datasets: [ {
+          data: [ 35, 40, 20, 5 ],
+          backgroundColor: [
+            "rgba(0, 194, 146,0.9)",
+            "rgba(0, 194, 146,0.7)",
+            "rgba(0, 194, 146,0.5)",
+            "rgba(0,0,0,0.07)"
+          ],
+          hoverBackgroundColor: [
+            "rgba(0, 194, 146,0.9)",
+            "rgba(0, 194, 146,0.7)",
+            "rgba(0, 194, 146,0.5)",
+            "rgba(0,0,0,0.07)"
+          ]
+
+        } ],
+        labels: [
+          "green",
+          "green",
+          "green",
+          "green"
+        ]
+      },
+      options: {
+        responsive: true
+      }
+    } );
+
+
+
+  })(jQuery);
+
+</script>
+</body>
+</html>
