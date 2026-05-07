@@ -1,0 +1,26 @@
+server:
+  port: ${WORKER_PORT:9100}
+
+spring:
+  application:
+    name: crawler-worker
+  autoconfigure:
+    exclude: com.exposure.common.config.ExposureCommonAutoConfiguration
+  datasource:
+    url: ${WORKER_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/postgres?currentSchema=xlevon}
+    username: ${WORKER_DATASOURCE_USER:postgres}
+    password: ${WORKER_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:127.0.0.1:9092}
+    consumer:
+      group-id: crawler-worker
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+exposure:
+  kafka:
+    topic:
+      dispatch: mission-dispatch
+
+spring.cloud.nacos.discovery.server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+spring.cloud.nacos.discovery.enabled: ${NACOS_ENABLED:false}
